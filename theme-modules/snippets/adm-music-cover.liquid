@@ -1,0 +1,118 @@
+{% doc %}
+  Square music artwork with ADM priority cascade + optional runtime resolve.
+  1. Merchant manual image_picker
+  2. Metaobject artwork_manual / artwork_fetched_url
+  3. Runtime fetch from source_url via adm-music-resolver.js
+  4. Neutral placeholder
+
+  @param {object} [release] - adm_music_release metaobject
+  @param {image} [manual_image] - Theme Editor image override
+  @param {string} [source_url] - Spotify / Apple / YouTube URL for auto-fetch
+  @param {boolean} [auto_fetch] - default true
+  @param {string} [manual_title]
+  @param {string} [manual_artist]
+  @param {string} [alt]
+  @param {string} [class]
+  @param {string} [sizes]
+  @param {string} [loading]
+  @param {string} [placeholder_label]
+  @param {string} [placeholder_class]
+  @param {string} [title_selector_value] - optional initial title for data-adm-music-title (catalogue)
+  @param {boolean} [show_title_node] - render hidden/visible title node for JS fill
+{% enddoc %}
+
+{%- liquid
+  assign cover_alt = alt | default: 'Album artwork'
+  assign cover_class = class | default: 'adm-music-cover__img'
+  assign cover_sizes = sizes | default: '(min-width: 990px) 280px, 210px'
+  assign cover_loading = loading | default: 'lazy'
+  assign ph_label = placeholder_label | default: 'Album'
+  assign ph_class = placeholder_class | default: 'adm-music-cover__placeholder'
+  assign do_fetch = true
+  if auto_fetch == false or auto_fetch == 'false'
+    assign do_fetch = false
+  endif
+
+  assign cover_image = manual_image
+  assign cover_remote = blank
+  assign has_manual = false
+  assign has_meta_art = false
+
+  if cover_image != blank
+    assign has_manual = true
+  endif
+
+  if cover_image == blank and release != blank
+    if release.artwork_manual != blank and release.artwork_manual.value != blank
+      assign cover_image = release.artwork_manual.value
+      assign has_manual = true
+    elsif release.artwork_fetched_url != blank and release.artwork_fetched_url.value != blank
+      assign cover_remote = release.artwork_fetched_url.value
+      assign has_meta_art = true
+    endif
+  endif
+
+  assign resolved_source = source_url
+  if resolved_source == blank and release != blank and release.source_url.value != blank
+    assign resolved_source = release.source_url.value
+  endif
+
+  assign seed_title = manual_title
+  if seed_title == blank and release != blank and release.title.value != blank
+    assign seed_title = release.title.value
+  endif
+  if seed_title == blank and title_selector_value != blank
+    assign seed_title = title_selector_value
+  endif
+-%}
+
+<div
+  class="adm-music-cover-root"
+  data-adm-music-cover
+  data-source-url="{{ resolved_source | escape }}"
+  data-auto-fetch="{% if do_fetch %}true{% else %}false{% endif %}"
+  data-has-manual-image="{% if has_manual %}true{% else %}false{% endif %}"
+  data-has-meta-artwork="{% if has_meta_art %}true{% else %}false{% endif %}"
+  data-manual-title="{{ manual_title | escape }}"
+  data-manual-artist="{{ manual_artist | escape }}"
+  data-img-class="{{ cover_class | escape }}"
+  data-loading="{{ cover_loading | escape }}"
+  style="width:100%;height:100%;position:relative;"
+>
+  {%- if cover_image != blank -%}
+    {{
+      cover_image
+      | image_url: width: 900
+      | image_tag:
+        class: cover_class,
+        widths: '280, 420, 640, 900',
+        sizes: cover_sizes,
+        loading: cover_loading,
+        alt: cover_alt
+    }}
+  {%- elsif cover_remote != blank -%}
+    <img
+      class="{{ cover_class | escape }}"
+      data-adm-music-remote-img
+      src="{{ cover_remote | escape }}"
+      alt="{{ cover_alt | escape }}"
+      width="600"
+      height="600"
+      loading="{{ cover_loading | escape }}"
+      decoding="async"
+      style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;display:block;"
+    >
+    {%- if release.artwork_is_video_thumb.value == true or release.artwork_is_video_thumb.value == 'true' -%}
+      <span class="visually-hidden">Video thumbnail (not album cover art)</span>
+    {%- endif -%}
+  {%- else -%}
+    <div class="{{ ph_class | escape }}" data-adm-music-placeholder>
+      {{ ph_label | escape }}
+      {%- if seed_title != blank -%}
+        <span>{{ seed_title | escape }}</span>
+      {%- else -%}
+        <span data-adm-music-title></span>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>

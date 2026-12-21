@@ -1,0 +1,28 @@
+{% comment %}
+  ADM Music Release — future section integration (app-free)
+  ---------------------------------------------------------
+  REQUIRED Theme Editor settings on every music section / album block:
+    - artwork (image_picker) — Manual album artwork. ALWAYS present.
+    - source_url (text) — optional auto-fetch URL
+    - auto_fetch_artwork (checkbox, default true)
+    - title, artist_name (optional manual text)
+    - detail_url / purchase URL (destination link; independent of artwork)
+    - optional metaobject music_release (adm_music_release)
+
+  1. Load resolver:
+     <script src="{{ 'adm-music-resolver.js' | asset_url }}" defer="defer"></script>
+
+  2. Markup:
+     data-adm-music-unit + data-source-url on the album/section unit
+     {% render 'adm-music-cover',
+       release: …,
+       manual_image: block.settings.artwork,
+       source_url: block.settings.source_url,
+       auto_fetch: block.settings.auto_fetch_artwork,
+       … %}
+     Keep the destination <a href="{{ detail_url }}"> around the cover.
+
+  3. Priority: manual image_picker → metaobject art → runtime resolve → placeholder.
+  4. Never omit image_picker. Never use a custom app/backend for artwork.
+  5. Do not reinitialize catalogue / carousels when metadata arrives.
+{% endcomment %}

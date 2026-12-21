@@ -1,0 +1,149 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign description = section.settings.description
+  assign bg = section.settings.background_color | default: '#E5D4C4'
+  assign visible_count = 0
+-%}
+
+{%- for block in section.blocks -%}
+  {%- if block.settings.url != blank -%}
+    {%- assign visible_count = visible_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if visible_count > 0 or request.design_mode -%}
+<style>
+  #shopify-section-{{ section.id }} .adm-platform-strip {
+    --adm-platform-strip-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-platform-strip"
+  data-adm-platform-strip
+  aria-label="{{ section.settings.accessibility_label | default: heading | escape }}"
+>
+  <div class="adm-platform-strip__inner adm-reveal">
+    {%- if heading != blank -%}
+      <h2 class="adm-platform-strip__title">{{ heading | escape }}</h2>
+    {%- endif -%}
+    {%- if description != blank -%}
+      <p class="adm-platform-strip__desc">{{ description | escape }}</p>
+    {%- endif -%}
+
+    <ul class="adm-platform-strip__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.url == blank -%}
+          {%- unless request.design_mode -%}
+            {%- continue -%}
+          {%- endunless -%}
+        {%- endif -%}
+        <li {{ block.shopify_attributes }}>
+          {%- if block.settings.url != blank -%}
+            <a
+              class="adm-platform-strip__link"
+              href="{{ block.settings.url }}"
+              {% if section.settings.open_new_tab %}
+                target="_blank" rel="noopener noreferrer"
+              {% endif %}
+            >
+              {% render 'adm-platform-icon', platform: block.settings.platform, class: 'adm-platform-strip__icon' %}
+              <span>{{ block.settings.label | default: block.settings.platform | escape }}</span>
+            </a>
+          {%- else -%}
+            <span class="adm-platform-strip__link">{{ block.settings.label | default: 'Platform' | escape }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "ADM Platform Strip",
+  "tag": "section",
+  "class": "section-adm-platform-strip",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Listen anywhere"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Stream Angela Dellutri Music on your preferred platforms."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Streaming platforms"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_new_tab",
+      "label": "Open links in new tab",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#E5D4C4"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "platform",
+      "name": "Platform",
+      "settings": [
+        {
+          "type": "select",
+          "id": "platform",
+          "label": "Platform",
+          "options": [
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "apple_music", "label": "Apple Music" },
+            { "value": "youtube_music", "label": "YouTube Music" },
+            { "value": "amazon_music", "label": "Amazon Music" },
+            { "value": "tidal", "label": "Tidal" },
+            { "value": "iheartradio", "label": "iHeartRadio" },
+            { "value": "amazon", "label": "Amazon" }
+          ],
+          "default": "spotify"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Spotify"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "URL",
+          "info": "Platforms without a URL stay hidden on the storefront."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Platform Strip",
+      "blocks": [
+        { "type": "platform", "settings": { "platform": "spotify", "label": "Spotify" } },
+        { "type": "platform", "settings": { "platform": "apple_music", "label": "Apple Music" } },
+        { "type": "platform", "settings": { "platform": "youtube_music", "label": "YouTube Music" } },
+        { "type": "platform", "settings": { "platform": "amazon_music", "label": "Amazon Music" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

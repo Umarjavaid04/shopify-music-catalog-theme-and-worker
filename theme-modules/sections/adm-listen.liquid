@@ -1,0 +1,611 @@
+{{ 'adm-listen.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-listen.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign description = section.settings.description
+  assign text_color = section.settings.text_color | default: '#211E1B'
+  assign background_color = section.settings.background_color | default: '#F7EEE5'
+  assign overlay_color = section.settings.overlay_color | default: '#F7EEE5'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 0
+  assign pad_y = section.settings.padding_y | default: 36
+  assign pad_y_mobile = section.settings.padding_y_mobile | default: 32
+  assign pad_x = section.settings.padding_x | default: 60
+  assign band_height = section.settings.band_height | default: 330
+  assign bg_pos = section.settings.background_position | default: 'center center'
+  assign bg_pos_mobile = section.settings.background_position_mobile | default: bg_pos
+  assign bg_desktop = section.settings.background_image
+  assign bg_mobile = section.settings.background_image_mobile
+  assign enable_animation = section.settings.enable_animation
+  assign overlay_opacity_mobile = section.settings.overlay_opacity_mobile
+
+  assign amazon_url = section.settings.amazon_url | default: 'https://www.amazon.com'
+  assign amazon_kicker = section.settings.amazon_kicker | default: 'Buy on'
+  assign amazon_label = section.settings.amazon_label | default: 'Amazon'
+  assign amazon_logo = section.settings.amazon_logo
+
+  assign bios_heading = section.settings.bios_heading
+  assign bios_description = section.settings.bios_description
+  assign bios_cta = section.settings.bios_cta_label
+  assign bios_url = section.settings.bios_cta_url
+  assign bios_icon = section.settings.bios_icon
+
+  assign overlay_alpha = overlay_opacity | times: 0.01
+  assign has_mobile_bg = false
+  if bg_mobile != blank
+    assign has_mobile_bg = true
+  endif
+  assign has_desktop_bg = false
+  if bg_desktop != blank
+    assign has_desktop_bg = true
+  endif
+  assign has_bg = false
+  if has_desktop_bg or has_mobile_bg
+    assign has_bg = true
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-listen-bg: {{ background_color }};
+    --adm-listen-text: {{ text_color }};
+    --adm-listen-overlay-color: {{ overlay_color }};
+    --adm-listen-overlay-opacity: {{ overlay_alpha }};
+    --adm-listen-height: {{ band_height }}px;
+    --adm-listen-pad-y: {{ pad_y }}px;
+    --adm-listen-pad-x: {{ pad_x }}px;
+    --adm-listen-bg-pos: {{ bg_pos }};
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      --adm-listen-pad-y: {{ pad_y_mobile }}px;
+      --adm-listen-bg-pos: {{ bg_pos_mobile }};
+      {%- if overlay_opacity_mobile != blank -%}
+      --adm-listen-overlay-opacity: {{ overlay_opacity_mobile | times: 0.01 }};
+      {%- endif -%}
+    }
+  }
+</style>
+
+<section
+  id="adm-listen"
+  class="adm-listen{% if has_mobile_bg %} adm-listen__has-mobile-bg{% endif %}{% if has_bg %} adm-listen--has-media{% endif %}"
+  data-adm-listen
+  data-adm-listen-root
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Where to purchase and listen' | escape }}"
+>
+  {%- if has_bg -%}
+    <div class="adm-listen__media" data-adm-listen-bg aria-hidden="true">
+      {%- if has_desktop_bg -%}
+        {%- liquid
+          assign desktop_bg_class = 'adm-listen__image adm-listen__image--desktop'
+          if has_mobile_bg
+            assign desktop_bg_class = desktop_bg_class | append: ' has-mobile-alt'
+          endif
+        -%}
+        {{
+          bg_desktop
+          | image_url: width: 2400
+          | image_tag:
+            class: desktop_bg_class,
+            widths: '900, 1400, 1800, 2400',
+            sizes: '100vw',
+            loading: 'lazy',
+            alt: ''
+        }}
+      {%- endif -%}
+      {%- if has_mobile_bg -%}
+        {{
+          bg_mobile
+          | image_url: width: 1400
+          | image_tag:
+            class: 'adm-listen__image adm-listen__image--mobile',
+            widths: '400, 800, 1200, 1400',
+            sizes: '100vw',
+            loading: 'lazy',
+            alt: ''
+        }}
+      {%- endif -%}
+    </div>
+    {%- if overlay_opacity > 0 or overlay_opacity_mobile > 0 -%}
+      <div class="adm-listen__overlay" aria-hidden="true"></div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="adm-listen__inner">
+    <div class="adm-listen__main">
+      {%- if heading != blank -%}
+        <h2 class="adm-listen__heading" data-adm-listen-heading>{{ heading | escape }}</h2>
+      {%- endif -%}
+      {%- if description != blank -%}
+        <p class="adm-listen__description" data-adm-listen-description>{{ description | escape }}</p>
+      {%- endif -%}
+
+      <div class="adm-listen__actions">
+        <a
+          class="adm-listen__amazon"
+          href="{{ amazon_url }}"
+          data-adm-listen-amazon
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="{{ amazon_kicker | escape }} {{ amazon_label | escape }}"
+        >
+          <span class="adm-listen__amazon-logo">
+            {%- if amazon_logo != blank -%}
+              {{
+                amazon_logo
+                | image_url: width: 96
+                | image_tag:
+                  widths: '48, 72, 96',
+                  sizes: '44px',
+                  loading: 'lazy',
+                  alt: ''
+              }}
+            {%- else -%}
+              {% render 'adm-platform-icon', platform: 'amazon', class: 'adm-listen__amazon-logo-svg' %}
+            {%- endif -%}
+          </span>
+          <span class="adm-listen__amazon-copy">
+            <span class="adm-listen__amazon-kicker">{{ amazon_kicker | escape }}</span>
+            <span class="adm-listen__amazon-label">
+              {{ amazon_label | escape }}
+              <span class="adm-listen__amazon-arrow" aria-hidden="true">↗</span>
+            </span>
+          </span>
+        </a>
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="adm-listen__platforms-wrap">
+            <ul class="adm-listen__platforms" data-adm-listen-platforms>
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'platform' and block.settings.enabled -%}
+                  {%- liquid
+                    assign platform_id = block.settings.platform
+                    assign platform_name = block.settings.label
+                    assign platform_url = block.settings.url
+                    assign platform_logo = block.settings.logo
+                    assign a11y = block.settings.accessible_label
+                    if a11y == blank
+                      assign a11y = platform_name
+                    endif
+                    assign show_label = true
+                    if block.settings.show_name == false
+                      assign show_label = false
+                    endif
+                  -%}
+                  <li class="adm-listen__platform" data-adm-listen-platform {{ block.shopify_attributes }}>
+                    {%- if platform_url != blank -%}
+                      <a
+                        class="adm-listen__platform-link"
+                        href="{{ platform_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="{{ a11y | escape }}"
+                      >
+                    {%- else -%}
+                      <span class="adm-listen__platform-link" role="img" aria-label="{{ a11y | escape }}">
+                    {%- endif -%}
+                      <span class="adm-listen__platform-mark">
+                        {%- if platform_logo != blank -%}
+                          {{
+                            platform_logo
+                            | image_url: width: 180
+                            | image_tag:
+                              widths: '72, 120, 180',
+                              sizes: '72px',
+                              loading: 'lazy',
+                              alt: ''
+                          }}
+                        {%- else -%}
+                          {% render 'adm-platform-icon', platform: platform_id %}
+                        {%- endif -%}
+                      </span>
+                      {%- if show_label and platform_name != blank -%}
+                        <span class="adm-listen__platform-name">{{ platform_name | escape }}</span>
+                      {%- endif -%}
+                    {%- if platform_url != blank -%}
+                      </a>
+                    {%- else -%}
+                      </span>
+                    {%- endif -%}
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <aside class="adm-listen__bios" data-adm-listen-bios>
+      <span class="adm-listen__bios-icon">
+        {%- if bios_icon != blank -%}
+          {{
+            bios_icon
+            | image_url: width: 96
+            | image_tag:
+              widths: '48, 72, 96',
+              sizes: '36px',
+              loading: 'lazy',
+              alt: ''
+          }}
+        {%- else -%}
+          {% render 'adm-platform-icon', platform: 'people', class: 'adm-listen__bios-icon-svg' %}
+        {%- endif -%}
+      </span>
+      {%- if bios_heading != blank -%}
+        <h3 class="adm-listen__bios-heading">{{ bios_heading | escape }}</h3>
+      {%- endif -%}
+      {%- if bios_description != blank -%}
+        <p class="adm-listen__bios-description">{{ bios_description | escape }}</p>
+      {%- endif -%}
+      {%- if bios_cta != blank -%}
+        <a
+          class="adm-listen__bios-cta"
+          href="{% if bios_url != blank %}{{ bios_url }}{% else %}#{% endif %}"
+          {% if bios_url == blank %}aria-disabled="true"{% endif %}
+        >
+          <span>{{ bios_cta | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      {%- endif -%}
+    </aside>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Where to Listen",
+  "tag": "section",
+  "class": "section-adm-listen",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Compact cinematic band: purchase + streaming platforms + Artist Bios entry. Match the approved homepage mockup."
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background colour",
+      "default": "#F7EEE5",
+      "info": "Solid cream band by default. Optional images below are unused until selected."
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Desktop background image",
+      "info": "Optional. Leave empty for the solid background colour."
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "Mobile background image",
+      "info": "Optional. Falls back to desktop image when set, otherwise solid colour."
+    },
+    {
+      "type": "select",
+      "id": "background_position",
+      "label": "Desktop background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "background_position_mobile",
+      "label": "Mobile background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Image overlay colour",
+      "default": "#F7EEE5",
+      "info": "Only applied when a background image is selected and overlay opacity is above 0."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay opacity",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity_mobile",
+      "label": "Mobile image overlay opacity",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Main content"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "WHERE TO PURCHASE /\nLISTEN ANYWHERE."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Buy music online or listen on your favorite streaming platforms."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Where to purchase and listen"
+    },
+    {
+      "type": "header",
+      "content": "Amazon purchase"
+    },
+    {
+      "type": "text",
+      "id": "amazon_kicker",
+      "label": "Amazon kicker",
+      "default": "Buy on"
+    },
+    {
+      "type": "text",
+      "id": "amazon_label",
+      "label": "Amazon label",
+      "default": "Amazon"
+    },
+    {
+      "type": "url",
+      "id": "amazon_url",
+      "label": "Amazon purchase URL",
+      "info": "Defaults to Amazon.com until a specific purchase link is provided."
+    },
+    {
+      "type": "image_picker",
+      "id": "amazon_logo",
+      "label": "Amazon logo override"
+    },
+    {
+      "type": "header",
+      "content": "Artist Bios"
+    },
+    {
+      "type": "image_picker",
+      "id": "bios_icon",
+      "label": "Artist Bios icon override"
+    },
+    {
+      "type": "text",
+      "id": "bios_heading",
+      "label": "Heading",
+      "default": "Artist Bios"
+    },
+    {
+      "type": "textarea",
+      "id": "bios_description",
+      "label": "Description",
+      "default": "Learn more about the vision behind Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "bios_cta_label",
+      "label": "CTA label",
+      "default": "View Artist Bios"
+    },
+    {
+      "type": "url",
+      "id": "bios_cta_url",
+      "label": "CTA URL"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#211E1B"
+    },
+    {
+      "type": "range",
+      "id": "band_height",
+      "label": "Desktop min height",
+      "min": 280,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 330
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Vertical padding desktop",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "label": "Vertical padding mobile",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Horizontal padding",
+      "min": 16,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable scroll reveal animation",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "platform",
+      "name": "Streaming platform",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "enabled",
+          "label": "Enable",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "platform",
+          "label": "Platform mark",
+          "options": [
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "apple_music", "label": "Apple Music" },
+            { "value": "amazon_music", "label": "Amazon Music" },
+            { "value": "youtube_music", "label": "YouTube Music" },
+            { "value": "tidal", "label": "Tidal" },
+            { "value": "iheartradio", "label": "iHeartRadio" }
+          ],
+          "default": "spotify"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Platform name",
+          "default": "Spotify"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_name",
+          "label": "Show name under logo",
+          "default": true,
+          "info": "Turn off for wordmarks that already include the name."
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Destination URL"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo override"
+        },
+        {
+          "type": "text",
+          "id": "accessible_label",
+          "label": "Accessible link label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Where to Listen",
+      "blocks": [
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "spotify",
+            "label": "Spotify",
+            "show_name": true,
+            "accessible_label": "Listen on Spotify"
+          }
+        },
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "apple_music",
+            "label": "Apple Music",
+            "show_name": true,
+            "accessible_label": "Listen on Apple Music"
+          }
+        },
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "amazon_music",
+            "label": "Amazon Music",
+            "show_name": false,
+            "accessible_label": "Listen on Amazon Music"
+          }
+        },
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "youtube_music",
+            "label": "YouTube Music",
+            "show_name": true,
+            "accessible_label": "Listen on YouTube Music"
+          }
+        },
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "tidal",
+            "label": "Tidal",
+            "show_name": true,
+            "accessible_label": "Listen on Tidal"
+          }
+        },
+        {
+          "type": "platform",
+          "settings": {
+            "enabled": true,
+            "platform": "iheartradio",
+            "label": "iHeartRadio",
+            "show_name": true,
+            "accessible_label": "Listen on iHeartRadio"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,164 @@
+{% comment %}
+  Angela Dellutri Music design tokens.
+  Outputs Shopify font faces + :root CSS variables from Theme Editor (ADM Brand).
+{% endcomment %}
+
+{%- liquid
+  assign adm_font_display = settings.adm_font_display
+  assign adm_font_editorial = settings.adm_font_editorial
+  assign adm_font_body = settings.adm_font_body
+
+  assign adm_display_bold = adm_font_display | font_modify: 'weight', '700'
+  if adm_display_bold == blank
+    assign adm_display_bold = adm_font_display | font_modify: 'weight', 'bold'
+  endif
+
+  assign adm_editorial_bold = adm_font_editorial | font_modify: 'weight', '700'
+  if adm_editorial_bold == blank
+    assign adm_editorial_bold = adm_font_editorial | font_modify: 'weight', 'bold'
+  endif
+
+  assign adm_body_bold = adm_font_body | font_modify: 'weight', 'bold'
+  assign adm_body_medium = adm_font_body | font_modify: 'weight', '500'
+  if adm_body_medium == blank
+    assign adm_body_medium = adm_body_bold
+  endif
+
+  assign adm_color_bg = settings.adm_color_bg | default: '#F7EEE5'
+  assign adm_color_bg_alt = settings.adm_color_bg_alt | default: '#E5D4C4'
+  assign adm_color_text = settings.adm_color_text | default: '#211E1B'
+  assign adm_color_accent = settings.adm_color_accent | default: '#A65B47'
+  assign adm_color_sky = settings.adm_color_sky | default: '#91B5DA'
+  assign adm_color_sunset = settings.adm_color_sunset | default: '#F4C29B'
+  assign adm_color_white = settings.adm_color_white | default: '#FFFFFF'
+
+  assign adm_container = settings.adm_container_width | default: 1320
+  assign adm_gutter = settings.adm_gutter | default: 24
+  assign adm_section_space = settings.adm_section_spacing | default: 96
+  assign adm_enable_reveals = settings.adm_enable_reveals
+-%}
+
+{% style %}
+  {{ adm_font_display | font_face: font_display: 'swap' }}
+  {{ adm_display_bold | font_face: font_display: 'swap' }}
+  {{ adm_font_editorial | font_face: font_display: 'swap' }}
+  {{ adm_editorial_bold | font_face: font_display: 'swap' }}
+  {{ adm_font_body | font_face: font_display: 'swap' }}
+  {{ adm_body_medium | font_face: font_display: 'swap' }}
+  {{ adm_body_bold | font_face: font_display: 'swap' }}
+
+  :root {
+    /* Colors */
+    --adm-color-bg: {{ adm_color_bg }};
+    --adm-color-bg-alt: {{ adm_color_bg_alt }};
+    --adm-color-text: {{ adm_color_text }};
+    --adm-color-accent: {{ adm_color_accent }};
+    --adm-color-sky: {{ adm_color_sky }};
+    --adm-color-sunset: {{ adm_color_sunset }};
+    --adm-color-white: {{ adm_color_white }};
+
+    /* Typography families */
+    --adm-font-display-family: {{ adm_font_display.family }}, {{ adm_font_display.fallback_families }};
+    --adm-font-display-style: {{ adm_font_display.style }};
+    --adm-font-display-weight: {{ adm_display_bold.weight | default: adm_font_display.weight }};
+
+    --adm-font-editorial-family: {{ adm_font_editorial.family }}, {{ adm_font_editorial.fallback_families }};
+    --adm-font-editorial-style: {{ adm_font_editorial.style }};
+    --adm-font-editorial-weight: {{ adm_font_editorial.weight }};
+
+    --adm-font-body-family: {{ adm_font_body.family }}, {{ adm_font_body.fallback_families }};
+    --adm-font-body-style: {{ adm_font_body.style }};
+    --adm-font-body-weight: {{ adm_font_body.weight }};
+
+    --adm-font-weight-regular: 400;
+    --adm-font-weight-medium: 500;
+    --adm-font-weight-semibold: 600;
+    --adm-font-weight-bold: 700;
+
+    /*
+      IMPORTANT — Dawn sets html { font-size: 62.5% } so 1rem ≈ 10px.
+      ADM tokens use explicit px (or px-based clamp) so type never inherits
+      that rem scaling bug. Do not express ADM type in rem.
+    */
+    --adm-font-size-hero: clamp(56px, 7vw, 96px);
+    --adm-font-size-display: clamp(40px, 5vw, 64px);
+    --adm-font-size-section: clamp(40px, 4vw, 56px);
+    --adm-font-size-editorial: clamp(32px, 3.5vw, 48px);
+    --adm-font-size-lead: clamp(18px, 1.4vw, 22px);
+    --adm-font-size-body: clamp(16px, 1.15vw, 18px);
+    --adm-font-size-nav: 14px;
+    --adm-font-size-btn: 15px;
+    --adm-font-size-label: 14px;
+    --adm-font-size-meta: 13px;
+    --adm-font-size-wordmark: 19px;
+    --adm-font-size-monogram: 32px;
+    --adm-font-size-eyebrow: 15px;
+
+    --adm-line-height-display: 0.95;
+    --adm-line-height-editorial: 1.12;
+    --adm-line-height-lead: 1.55;
+    --adm-line-height-body: 1.65;
+
+    --adm-tracking-hero: -0.03em;
+    --adm-tracking-display: -0.02em;
+    --adm-tracking-editorial: -0.01em;
+    --adm-tracking-label: 0.14em;
+
+    --adm-measure: 720px;
+
+    /* Layout */
+    --adm-container: {{ adm_container }}px;
+    --adm-container-narrow: 880px;
+    --adm-container-wide: 1440px;
+    --adm-gutter: clamp(16px, 2.2vw, {{ adm_gutter }}px);
+    --adm-space-section: clamp(64px, 8vw, {{ adm_section_space }}px);
+    --adm-space-section-sm: clamp(48px, 5vw, 72px);
+    --adm-space-section-lg: clamp(80px, 10vw, 128px);
+    --adm-space-xs: 8px;
+    --adm-space-s: 16px;
+    --adm-space-m: 24px;
+    --adm-space-l: 40px;
+    --adm-space-xl: 64px;
+
+    /* Buttons / borders */
+    --adm-radius-button: 0;
+    --adm-radius-media: 0;
+    --adm-btn-height: 50px;
+    --adm-btn-padding-x: 28px;
+    --adm-btn-padding-y: 14px;
+    --adm-btn-border-width: 1.5px;
+    --adm-rule-width: 56px;
+    --adm-rule-thickness: 1px;
+    --adm-border-subtle: color-mix(in srgb, {{ adm_color_text }} 16%, transparent);
+
+    /* Motion */
+    --adm-ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+    --adm-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --adm-duration-press: 120ms;
+    --adm-duration-ui: 200ms;
+    --adm-duration-reveal: 520ms;
+    --adm-duration-image: 700ms;
+    --adm-reveal-distance: 20px;
+
+    /* Breakpoint reference (documentation for CSS authors) */
+    --adm-bp-mobile: 749px;
+    --adm-bp-tablet: 989px;
+    --adm-bp-desktop: 1200px;
+    --adm-bp-wide: 1440px;
+  }
+{% endstyle %}
+
+{%- unless adm_font_display.system? -%}
+  {% comment %}theme-check-disable AssetPreload{% endcomment %}
+  <link rel="preload" as="font" href="{{ adm_font_display | font_url }}" type="font/woff2" crossorigin>
+  {% comment %}theme-check-enable AssetPreload{% endcomment %}
+{%- endunless -%}
+{%- unless adm_font_editorial.system? -%}
+  {% comment %}theme-check-disable AssetPreload{% endcomment %}
+  <link rel="preload" as="font" href="{{ adm_font_editorial | font_url }}" type="font/woff2" crossorigin>
+  {% comment %}theme-check-enable AssetPreload{% endcomment %}
+{%- endunless -%}
+
+<script>
+  document.documentElement.dataset.admReveals = {{ adm_enable_reveals | json }};
+</script>

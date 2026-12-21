@@ -1,0 +1,449 @@
+/**
+ * Angela Dellutri Music — The Catalogue
+ * Explicit px sizing (Dawn root ≈ 10px). Flat layout — no nested width traps.
+ */
+
+.adm-catalogue {
+  --adm-cat-fg: var(--adm-catalogue-text, var(--adm-color-text));
+  --adm-cat-cover: var(--adm-catalogue-cover-size, 280px);
+  --adm-cat-gap: var(--adm-catalogue-spacing, 48px);
+  --adm-cat-perspective: var(--adm-catalogue-perspective, 1200px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100%;
+  min-height: var(--adm-catalogue-min-height, 720px);
+  color: var(--adm-cat-fg);
+  background: linear-gradient(180deg, #9eb8d4 0%, #c5d5e6 28%, #e8c9a8 62%, #f0d7bc 100%);
+}
+
+.adm-catalogue__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.adm-catalogue__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: var(--adm-catalogue-focal, center center);
+}
+
+.adm-catalogue__image--mobile {
+  display: none;
+}
+
+.adm-catalogue__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(247 238 229 / var(--adm-catalogue-overlay, 0%));
+}
+
+.adm-catalogue__reflect {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--adm-color-sunset) 18%, transparent) 40%,
+    color-mix(in srgb, #d9b896 55%, transparent) 100%
+  );
+  opacity: 0.85;
+}
+
+.adm-catalogue__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1320px;
+  min-height: inherit;
+  margin-inline: auto;
+  padding:
+    var(--adm-catalogue-pad-y, 56px)
+    var(--adm-catalogue-pad-x, 48px)
+    calc(var(--adm-catalogue-pad-y, 56px) + 12px);
+}
+
+.adm-catalogue__header {
+  text-align: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 28px;
+}
+
+.adm-catalogue__heading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0;
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(36px, 3.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--adm-cat-fg);
+}
+
+.adm-catalogue__heading-rule {
+  display: inline-block;
+  width: 48px;
+  height: 1px;
+  background: color-mix(in srgb, var(--adm-cat-fg) 55%, transparent);
+  flex-shrink: 0;
+}
+
+.adm-catalogue__description {
+  margin: 14px auto 0;
+  max-width: 42ch;
+  font-family: var(--adm-font-body-family);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--adm-cat-fg) 82%, transparent);
+}
+
+.adm-catalogue__stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: calc(var(--adm-cat-cover) + 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: var(--adm-cat-perspective);
+  perspective-origin: 50% 45%;
+}
+
+.adm-catalogue__track {
+  position: relative;
+  width: 100%;
+  height: calc(var(--adm-cat-cover) + 40px);
+  transform-style: preserve-3d;
+}
+
+.adm-catalogue__album {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--adm-cat-cover);
+  height: var(--adm-cat-cover);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.adm-catalogue__album:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 4px;
+}
+
+.adm-catalogue__album-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 0;
+}
+
+.adm-catalogue__cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--adm-color-bg-alt) 80%, #fff);
+  border: 1px solid color-mix(in srgb, var(--adm-color-white) 65%, transparent);
+  box-shadow:
+    0 18px 40px rgb(33 30 27 / 18%),
+    0 2px 0 rgb(255 255 255 / 35%) inset;
+  transform: translateZ(0);
+}
+
+.adm-catalogue__cover .adm-music-cover-root {
+  width: 100%;
+  height: 100%;
+}
+
+.adm-catalogue__cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.adm-catalogue__cover-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  font-family: var(--adm-font-display-family);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--adm-color-text) 50%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--adm-color-sky) 35%, #fff), color-mix(in srgb, var(--adm-color-sunset) 40%, #fff));
+}
+
+.adm-catalogue__cover-placeholder span {
+  font-family: var(--adm-font-body-family);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.adm-catalogue__album-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 10px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-catalogue__album.is-active .adm-catalogue__album-meta {
+  opacity: 1;
+}
+
+.adm-catalogue__album-title {
+  margin: 0;
+  font-family: var(--adm-font-display-family);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--adm-cat-fg);
+}
+
+.adm-catalogue__album-type {
+  margin: 4px 0 0;
+  font-family: var(--adm-font-body-family);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--adm-cat-fg) 70%, transparent);
+}
+
+.adm-catalogue__nav {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  transform: translateY(-50%);
+  padding-inline: 8px;
+  /* Fully interactive at every scroll-expansion level */
+  opacity: 1;
+}
+
+.adm-catalogue__nav-btn {
+  appearance: none;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid color-mix(in srgb, var(--adm-color-white) 70%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--adm-color-white) 28%, transparent);
+  color: var(--adm-color-white);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color var(--adm-duration-ui) var(--adm-ease-ui),
+    transform var(--adm-duration-press) var(--adm-ease-ui),
+    opacity var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-catalogue__nav-btn:hover {
+  background: color-mix(in srgb, var(--adm-color-white) 48%, transparent);
+}
+
+.adm-catalogue__nav-btn:active {
+  transform: scale(0.96);
+}
+
+.adm-catalogue__nav-btn:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 3px;
+}
+
+.adm-catalogue__nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.adm-catalogue__nav-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.adm-catalogue__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+  list-style: none;
+  padding: 0;
+}
+
+.adm-catalogue__dot {
+  appearance: none;
+  width: 28px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--adm-cat-fg) 28%, transparent);
+  cursor: pointer;
+  transition: background-color var(--adm-duration-ui) var(--adm-ease-ui), transform var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-catalogue__dot.is-active {
+  background: var(--adm-color-accent);
+  transform: scaleX(1.15);
+}
+
+.adm-catalogue__dot:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 4px;
+}
+
+.adm-catalogue--empty .adm-catalogue__stage {
+  min-height: 200px;
+}
+
+.adm-catalogue__empty {
+  margin: 40px auto;
+  font-family: var(--adm-font-body-family);
+  font-size: 15px;
+  color: color-mix(in srgb, var(--adm-cat-fg) 70%, transparent);
+}
+
+@media screen and (max-width: 989px) {
+  .adm-catalogue {
+    min-height: var(--adm-catalogue-min-height-tablet, 640px);
+    --adm-cat-cover: var(--adm-catalogue-cover-size-tablet, 220px);
+  }
+
+  .adm-catalogue__inner {
+    padding-inline: 28px;
+  }
+
+  .adm-catalogue__nav-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .adm-catalogue {
+    min-height: var(--adm-catalogue-min-height-mobile, 620px);
+    --adm-cat-cover: var(--adm-catalogue-cover-size-mobile, 220px);
+  }
+
+  .adm-catalogue__image--desktop.has-mobile-alt {
+    display: none;
+  }
+
+  .adm-catalogue__image--mobile {
+    display: block;
+  }
+
+  .adm-catalogue__reflect {
+    height: 22%;
+    opacity: 0.7;
+  }
+
+  .adm-catalogue__overlay {
+    background: rgb(247 238 229 / var(--adm-catalogue-overlay, 8%));
+  }
+
+  .adm-catalogue__header {
+    margin-bottom: 20px;
+  }
+
+  .adm-catalogue__heading {
+    gap: 10px;
+    font-size: clamp(28px, 7.5vw, 34px);
+  }
+
+  .adm-catalogue__heading-rule {
+    width: 22px;
+  }
+
+  .adm-catalogue__description {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .adm-catalogue__inner {
+    padding-inline: 20px;
+    padding-block: 36px 32px;
+  }
+
+  .adm-catalogue__stage {
+    min-height: calc(var(--adm-cat-cover) + 96px);
+  }
+
+  .adm-catalogue__nav {
+    padding-inline: 0;
+  }
+
+  .adm-catalogue__nav-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .adm-catalogue__dots {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-catalogue__album,
+  .adm-catalogue__nav-btn,
+  .adm-catalogue__dot,
+  .adm-catalogue__album-meta {
+    transition: none !important;
+  }
+}

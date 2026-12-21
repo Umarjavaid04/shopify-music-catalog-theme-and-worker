@@ -1,0 +1,193 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign note = section.settings.note
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign visible_count = 0
+-%}
+
+{%- for block in section.blocks -%}
+  {%- if block.settings.title != blank or block.settings.artwork != blank -%}
+    {%- assign visible_count = visible_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if visible_count > 0 or request.design_mode -%}
+<style>
+  #shopify-section-{{ section.id }} .adm-purchase {
+    --adm-purchase-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-purchase"
+  data-adm-purchase
+  aria-label="{{ section.settings.accessibility_label | default: 'Where to purchase' | escape }}"
+>
+  <div class="adm-purchase__inner">
+    {%- if note != blank -%}
+      <p class="adm-purchase__note adm-reveal">{{ note | escape }}</p>
+    {%- endif -%}
+
+    <ul class="adm-purchase__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign title = block.settings.title
+          assign description = block.settings.description
+          assign artwork = block.settings.artwork
+          assign amazon_url = block.settings.amazon_url
+          assign other_url = block.settings.other_url
+          assign other_label = block.settings.other_label | default: 'Buy'
+          assign merch_url = block.settings.merch_url
+        -%}
+        {%- if title == blank and artwork == blank -%}
+          {%- unless request.design_mode -%}
+            {%- continue -%}
+          {%- endunless -%}
+        {%- endif -%}
+        <li class="adm-purchase__item adm-reveal" {{ block.shopify_attributes }}>
+          <div class="adm-purchase__art">
+            {%- if artwork != blank -%}
+              {{
+                artwork
+                | image_url: width: 900
+                | image_tag:
+                  widths: '220,320,480,640,900',
+                  sizes: '(max-width: 749px) 220px, 220px',
+                  loading: 'lazy',
+                  alt: artwork.alt | default: title
+              }}
+            {%- endif -%}
+          </div>
+          <div>
+            {%- if title != blank -%}
+              <h2 class="adm-purchase__title">{{ title | escape }}</h2>
+            {%- endif -%}
+            {%- if description != blank -%}
+              <p class="adm-purchase__desc">{{ description | escape }}</p>
+            {%- endif -%}
+            <div class="adm-purchase__actions">
+              {%- if amazon_url != blank -%}
+                <a class="adm-btn" href="{{ amazon_url }}" target="_blank" rel="noopener noreferrer">
+                  <span>{{ section.settings.amazon_label | default: 'Buy on Amazon' | escape }}</span>
+                  <span class="adm-btn__icon" aria-hidden="true">↗</span>
+                </a>
+              {%- endif -%}
+              {%- if other_url != blank -%}
+                <a class="adm-btn adm-btn--secondary" href="{{ other_url }}" target="_blank" rel="noopener noreferrer">
+                  <span>{{ other_label | escape }}</span>
+                  <span class="adm-btn__icon" aria-hidden="true">↗</span>
+                </a>
+              {%- endif -%}
+              {%- if merch_url != blank -%}
+                <a class="adm-btn adm-btn--secondary" href="{{ merch_url }}">
+                  <span>{{ section.settings.merch_label | default: 'Shop Merch' | escape }}</span>
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if visible_count == 0 and request.design_mode -%}
+      <p class="adm-text adm-text--muted">Add purchase destinations with verified Amazon or merchant-approved URLs. Empty blocks stay hidden on the storefront.</p>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "ADM Purchase",
+  "tag": "section",
+  "class": "section-adm-purchase",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "Introduction note",
+      "default": "Purchase verified releases through merchant-approved destinations. Streaming links live on Where to Listen."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Where to purchase"
+    },
+    {
+      "type": "text",
+      "id": "amazon_label",
+      "label": "Amazon button label",
+      "default": "Buy on Amazon"
+    },
+    {
+      "type": "text",
+      "id": "merch_label",
+      "label": "Merch button label",
+      "default": "Shop Merch"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "release",
+      "name": "Release",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "artwork",
+          "label": "Artwork"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "In His Presence"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "url",
+          "id": "amazon_url",
+          "label": "Amazon purchase URL",
+          "info": "Only add a verified Amazon product URL."
+        },
+        {
+          "type": "url",
+          "id": "other_url",
+          "label": "Other purchase URL"
+        },
+        {
+          "type": "text",
+          "id": "other_label",
+          "label": "Other purchase label",
+          "default": "Buy"
+        },
+        {
+          "type": "url",
+          "id": "merch_url",
+          "label": "Related merchandise URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Purchase",
+      "blocks": [
+        { "type": "release" },
+        { "type": "release" }
+      ]
+    }
+  ]
+}
+{% endschema %}

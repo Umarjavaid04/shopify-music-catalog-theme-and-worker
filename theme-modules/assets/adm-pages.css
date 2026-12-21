@@ -1,0 +1,735 @@
+/**
+ * Angela Dellutri Music — inner page sections
+ * Uses explicit px (Dawn root ~10px). Prefix: adm-
+ */
+
+.adm-page-hero {
+  --adm-page-hero-pad-y: 96px;
+  --adm-page-hero-pad-x: 6%;
+  position: relative;
+  background: var(--adm-page-hero-bg, var(--adm-color-bg));
+  color: var(--adm-page-hero-fg, var(--adm-color-text));
+  padding: var(--adm-page-hero-pad-y) var(--adm-page-hero-pad-x) 64px;
+  overflow: hidden;
+}
+
+.adm-page-hero__inner {
+  width: 100%;
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+}
+
+.adm-page-hero__eyebrow {
+  margin: 0 0 18px;
+}
+
+.adm-page-hero__title {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+  max-width: 14ch;
+  color: inherit;
+}
+
+.adm-page-hero__intro {
+  font-family: var(--adm-font-body-family);
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.65;
+  max-width: 42rem;
+  margin: 0;
+  color: color-mix(in srgb, currentColor 82%, transparent);
+}
+
+.adm-page-hero__rule {
+  width: 48px;
+  height: 2px;
+  background: var(--adm-color-accent);
+  border: 0;
+  margin: 0 0 28px;
+}
+
+@media screen and (max-width: 749px) {
+  .adm-page-hero {
+    --adm-page-hero-pad-y: 72px;
+    padding-bottom: 48px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Artist feature (landing)                                                   */
+/* -------------------------------------------------------------------------- */
+
+.adm-artist-feature {
+  background: var(--adm-artist-feature-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 28px 6% 72px;
+}
+
+.adm-artist-feature__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 72px;
+  max-width: var(--adm-container, 1320px);
+  margin-inline: auto;
+}
+
+.adm-artist-feature__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.adm-artist-feature__item--flip {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+.adm-artist-feature__item--flip .adm-artist-feature__media {
+  order: 2;
+}
+
+.adm-artist-feature__item--flip .adm-artist-feature__copy {
+  order: 1;
+}
+
+.adm-artist-feature__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--adm-color-bg-alt);
+  overflow: hidden;
+}
+
+.adm-artist-feature__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-artist-feature__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(160deg, var(--adm-color-bg-alt), color-mix(in srgb, var(--adm-color-sunset) 35%, var(--adm-color-bg)));
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(64px, 8vw, 96px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--adm-color-text) 55%, transparent);
+}
+
+.adm-artist-feature__kicker {
+  margin: 0 0 14px;
+}
+
+.adm-artist-feature__name {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 18px;
+}
+
+.adm-artist-feature__excerpt {
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 0 0 28px;
+  max-width: 36rem;
+  color: color-mix(in srgb, var(--adm-color-text) 82%, transparent);
+}
+
+@media screen and (max-width: 989px) {
+  .adm-artist-feature__item,
+  .adm-artist-feature__item--flip {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .adm-artist-feature__item--flip .adm-artist-feature__media,
+  .adm-artist-feature__item--flip .adm-artist-feature__copy {
+    order: initial;
+  }
+
+  .adm-artist-feature__media {
+    max-width: 520px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Artist biography                                                           */
+/* -------------------------------------------------------------------------- */
+
+.adm-artist-bio {
+  background: var(--adm-artist-bio-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 48px 6% 88px;
+}
+
+.adm-artist-bio__layout {
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 5vw, 80px);
+  align-items: start;
+}
+
+.adm-artist-bio__portrait {
+  position: sticky;
+  top: calc(var(--adm-header-height, 88px) + 24px);
+  aspect-ratio: 4 / 5;
+  background: var(--adm-color-bg-alt);
+  overflow: hidden;
+}
+
+.adm-artist-bio__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-artist-bio__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  font-family: var(--adm-font-display-family);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+}
+
+.adm-artist-bio__back:hover {
+  color: var(--adm-color-accent);
+}
+
+.adm-artist-bio__name {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(36px, 4.5vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 0 0 12px;
+}
+
+.adm-artist-bio__role {
+  margin: 0 0 28px;
+}
+
+.adm-artist-bio__body {
+  font-size: 17px;
+  line-height: 1.75;
+  max-width: 40rem;
+}
+
+.adm-artist-bio__body p {
+  margin: 0 0 1.1em;
+}
+
+.adm-artist-bio__body h3 {
+  font-family: var(--adm-font-editorial-family);
+  font-size: 28px;
+  margin: 1.8em 0 0.6em;
+}
+
+.adm-artist-bio__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.adm-artist-bio__platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, var(--adm-color-text) 28%, transparent);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--adm-font-display-family);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--adm-duration-ui) var(--adm-ease-ui),
+    color var(--adm-duration-ui) var(--adm-ease-ui),
+    border-color var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-artist-bio__platform:hover {
+  background: var(--adm-color-text);
+  color: var(--adm-color-bg);
+  border-color: var(--adm-color-text);
+}
+
+.adm-artist-bio__platform-icon {
+  width: 18px;
+  height: 18px;
+}
+
+@media screen and (max-width: 989px) {
+  .adm-artist-bio__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-artist-bio__portrait {
+    position: relative;
+    top: auto;
+    max-width: 480px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Releases row                                                               */
+/* -------------------------------------------------------------------------- */
+
+.adm-releases-row {
+  background: var(--adm-releases-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 72px 6%;
+}
+
+.adm-releases-row__inner {
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+}
+
+.adm-releases-row__header {
+  margin-bottom: 40px;
+  max-width: 40rem;
+}
+
+.adm-releases-row__title {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(32px, 3.8vw, 48px);
+  margin: 0 0 14px;
+}
+
+.adm-releases-row__desc {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--adm-color-text) 78%, transparent);
+}
+
+.adm-releases-row__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 48px);
+}
+
+.adm-releases-row__card {
+  display: grid;
+  grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.adm-releases-row__art {
+  aspect-ratio: 1;
+  background: var(--adm-color-bg-alt);
+  overflow: hidden;
+}
+
+.adm-releases-row__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-releases-row__name {
+  font-family: var(--adm-font-editorial-family);
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.adm-releases-row__meta {
+  margin: 0 0 16px;
+}
+
+.adm-releases-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media screen and (max-width: 749px) {
+  .adm-releases-row__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-releases-row__card {
+    grid-template-columns: 112px 1fr;
+    gap: 18px;
+  }
+
+  .adm-releases-row__name {
+    font-size: 24px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Platform strip                                                             */
+/* -------------------------------------------------------------------------- */
+
+.adm-platform-strip {
+  background: var(--adm-platform-strip-bg, var(--adm-color-bg-alt));
+  color: var(--adm-color-text);
+  padding: 64px 6%;
+}
+
+.adm-platform-strip__inner {
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+}
+
+.adm-platform-strip__title {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(28px, 3.4vw, 40px);
+  margin: 0 0 12px;
+}
+
+.adm-platform-strip__desc {
+  margin: 0 0 32px;
+  max-width: 38rem;
+  font-size: 17px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--adm-color-text) 78%, transparent);
+}
+
+.adm-platform-strip__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.adm-platform-strip__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid color-mix(in srgb, var(--adm-color-text) 24%, transparent);
+  text-decoration: none;
+  color: inherit;
+  font-family: var(--adm-font-display-family);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--adm-color-bg) 70%, transparent);
+  transition:
+    background-color var(--adm-duration-ui) var(--adm-ease-ui),
+    color var(--adm-duration-ui) var(--adm-ease-ui),
+    border-color var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-platform-strip__link:hover {
+  background: var(--adm-color-text);
+  border-color: var(--adm-color-text);
+  color: var(--adm-color-bg);
+}
+
+.adm-platform-strip__icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Playlists                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.adm-playlists {
+  background: var(--adm-playlists-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 24px 6% 88px;
+}
+
+.adm-playlists__inner {
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+}
+
+.adm-playlists__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.adm-playlists__card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adm-playlists__art {
+  aspect-ratio: 1;
+  background: var(--adm-color-bg-alt);
+  overflow: hidden;
+}
+
+.adm-playlists__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-playlists__platform {
+  margin: 0 0 6px;
+}
+
+.adm-playlists__title {
+  font-family: var(--adm-font-editorial-family);
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+
+.adm-playlists__desc {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--adm-color-text) 78%, transparent);
+}
+
+.adm-playlists__embed {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 152px;
+  border: 0;
+}
+
+.adm-playlists__featured {
+  margin-bottom: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: center;
+  padding-bottom: 48px;
+  border-bottom: 1px solid color-mix(in srgb, var(--adm-color-text) 12%, transparent);
+}
+
+@media screen and (max-width: 989px) {
+  .adm-playlists__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-playlists__featured {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .adm-playlists__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Purchase                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.adm-purchase {
+  background: var(--adm-purchase-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 24px 6% 88px;
+}
+
+.adm-purchase__inner {
+  max-width: var(--adm-container, 1320px);
+  margin: 0 auto;
+}
+
+.adm-purchase__note {
+  margin: 0 0 40px;
+  max-width: 40rem;
+  font-size: 17px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--adm-color-text) 78%, transparent);
+}
+
+.adm-purchase__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 40px;
+}
+
+.adm-purchase__item {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding-bottom: 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--adm-color-text) 12%, transparent);
+}
+
+.adm-purchase__item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.adm-purchase__art {
+  aspect-ratio: 1;
+  background: var(--adm-color-bg-alt);
+  overflow: hidden;
+}
+
+.adm-purchase__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-purchase__title {
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(28px, 3vw, 36px);
+  margin: 0 0 10px;
+}
+
+.adm-purchase__desc {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.65;
+  max-width: 36rem;
+  color: color-mix(in srgb, var(--adm-color-text) 80%, transparent);
+}
+
+.adm-purchase__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media screen and (max-width: 749px) {
+  .adm-purchase__item {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .adm-purchase__art {
+    max-width: 220px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Contact                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.adm-contact {
+  background: var(--adm-contact-bg, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  padding: 24px 6% 96px;
+}
+
+.adm-contact__inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.adm-contact__intro {
+  margin: 0 0 36px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--adm-color-text) 80%, transparent);
+}
+
+.adm-contact__status {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--adm-color-text) 14%, transparent);
+  background: var(--adm-color-bg-alt);
+}
+
+.adm-contact__status--error {
+  border-color: color-mix(in srgb, var(--adm-color-accent) 55%, transparent);
+}
+
+.adm-contact__status--success {
+  border-color: color-mix(in srgb, #2f6b4f 45%, transparent);
+}
+
+.adm-contact__fields {
+  display: grid;
+  gap: 18px;
+}
+
+.adm-contact__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.adm-contact__field label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--adm-font-display-family);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.adm-contact__field input,
+.adm-contact__field textarea {
+  width: 100%;
+  appearance: none;
+  border: 1.5px solid color-mix(in srgb, var(--adm-color-text) 22%, transparent);
+  background: color-mix(in srgb, var(--adm-color-white) 55%, var(--adm-color-bg));
+  color: var(--adm-color-text);
+  font-family: var(--adm-font-body-family);
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 14px 16px;
+  border-radius: 0;
+}
+
+.adm-contact__field textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.adm-contact__field input:focus-visible,
+.adm-contact__field textarea:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 2px;
+}
+
+.adm-contact__submit {
+  margin-top: 8px;
+}
+
+.adm-contact__aside {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid color-mix(in srgb, var(--adm-color-text) 12%, transparent);
+  font-size: 15px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--adm-color-text) 78%, transparent);
+}
+
+@media screen and (max-width: 749px) {
+  .adm-contact__row {
+    grid-template-columns: 1fr;
+  }
+}

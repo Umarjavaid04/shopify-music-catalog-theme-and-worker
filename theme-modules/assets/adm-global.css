@@ -1,0 +1,547 @@
+/**
+ * Angela Dellutri Music — global design system
+ * Prefix: adm-
+ * Tokens are defined in snippets/adm-design-tokens.liquid (:root)
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+  ADM components set their own px type sizes.
+  Do not rely on rem here — Dawn html root is ~10px (62.5%).
+*/
+.adm-theme {
+  color: var(--adm-color-text);
+  background-color: var(--adm-color-bg);
+  font-family: var(--adm-font-body-family);
+  font-style: var(--adm-font-body-style);
+  font-weight: var(--adm-font-body-weight);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.adm-theme *,
+.adm-theme *::before,
+.adm-theme *::after {
+  box-sizing: border-box;
+}
+
+.adm-theme img,
+.adm-theme picture,
+.adm-theme video,
+.adm-theme canvas,
+.adm-theme svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/*
+  Full-bleed cinematic covers must fill their absolute inset:0 wrappers.
+  Without this, height:auto (above) leaves landscape crops short and
+  exposes the section fallback gradient — the mobile “cutoff” bug.
+*/
+.adm-theme .adm-hero__image,
+.adm-theme .adm-catalogue__image,
+.adm-theme .adm-listen__image,
+.adm-theme .adm-merchandise__lifestyle,
+.adm-theme .adm-merchandise__lifestyle-mobile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Layout                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.adm-container {
+  width: 100%;
+  max-width: var(--adm-container);
+  margin-inline: auto;
+  padding-inline: var(--adm-gutter);
+}
+
+.adm-container--narrow {
+  max-width: var(--adm-container-narrow);
+}
+
+.adm-container--wide {
+  max-width: var(--adm-container-wide);
+}
+
+.adm-full-bleed {
+  width: 100vw;
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  position: relative;
+}
+
+.adm-section {
+  padding-block: var(--adm-space-section);
+}
+
+.adm-section--compact {
+  padding-block: var(--adm-space-section-sm);
+}
+
+.adm-section--spacious {
+  padding-block: var(--adm-space-section-lg);
+}
+
+.adm-surface {
+  background-color: var(--adm-color-bg);
+  color: var(--adm-color-text);
+}
+
+.adm-surface--alt {
+  background-color: var(--adm-color-bg-alt);
+  color: var(--adm-color-text);
+}
+
+.adm-surface--accent {
+  background-color: var(--adm-color-accent);
+  color: var(--adm-color-white);
+}
+
+.adm-surface--white {
+  background-color: var(--adm-color-white);
+  color: var(--adm-color-text);
+}
+
+.adm-grid {
+  display: grid;
+  gap: var(--adm-space-m);
+}
+
+.adm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adm-space-m);
+}
+
+.adm-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--adm-space-s);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Typography                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.adm-heading-display {
+  font-family: var(--adm-font-display-family);
+  font-style: var(--adm-font-display-style);
+  font-weight: var(--adm-font-display-weight);
+  font-size: var(--adm-font-size-display);
+  line-height: var(--adm-line-height-display);
+  letter-spacing: var(--adm-tracking-display);
+  color: var(--adm-color-text);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.adm-heading-display--hero {
+  font-size: var(--adm-font-size-hero);
+  letter-spacing: var(--adm-tracking-hero);
+}
+
+.adm-heading-display--uppercase {
+  text-transform: uppercase;
+}
+
+.adm-heading-editorial {
+  font-family: var(--adm-font-editorial-family);
+  font-style: var(--adm-font-editorial-style);
+  font-weight: var(--adm-font-editorial-weight);
+  font-size: var(--adm-font-size-editorial);
+  line-height: var(--adm-line-height-editorial);
+  letter-spacing: var(--adm-tracking-editorial);
+  color: var(--adm-color-text);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.adm-heading-section {
+  font-family: var(--adm-font-display-family);
+  font-style: var(--adm-font-display-style);
+  font-weight: var(--adm-font-display-weight);
+  font-size: var(--adm-font-size-section);
+  line-height: var(--adm-line-height-display);
+  letter-spacing: var(--adm-tracking-display);
+  color: var(--adm-color-text);
+  margin: 0;
+}
+
+.adm-text {
+  font-family: var(--adm-font-body-family);
+  font-size: var(--adm-font-size-body);
+  line-height: var(--adm-line-height-body);
+  color: var(--adm-color-text);
+  max-width: var(--adm-measure);
+}
+
+.adm-text--muted {
+  color: color-mix(in srgb, var(--adm-color-text) 72%, transparent);
+}
+
+.adm-text--lead {
+  font-size: var(--adm-font-size-lead);
+  line-height: var(--adm-line-height-lead);
+}
+
+.adm-label {
+  font-family: var(--adm-font-body-family);
+  font-size: var(--adm-font-size-label);
+  font-weight: var(--adm-font-weight-medium);
+  letter-spacing: var(--adm-tracking-label);
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--adm-color-text);
+}
+
+.adm-meta {
+  font-family: var(--adm-font-body-family);
+  font-size: var(--adm-font-size-meta);
+  letter-spacing: var(--adm-tracking-label);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--adm-color-text) 68%, transparent);
+}
+
+.adm-rule {
+  display: block;
+  width: var(--adm-rule-width);
+  max-width: 100%;
+  height: var(--adm-rule-thickness);
+  background-color: var(--adm-color-accent);
+  border: 0;
+  margin: 0 0 var(--adm-space-s);
+}
+
+.adm-rule--center {
+  margin-inline: auto;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.adm-btn {
+  --adm-btn-bg: var(--adm-color-accent);
+  --adm-btn-color: var(--adm-color-white);
+  --adm-btn-border: var(--adm-color-accent);
+
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  min-height: var(--adm-btn-height);
+  padding: var(--adm-btn-padding-y) var(--adm-btn-padding-x);
+  border: var(--adm-btn-border-width) solid var(--adm-btn-border);
+  border-radius: var(--adm-radius-button);
+  background-color: var(--adm-btn-bg);
+  color: var(--adm-btn-color);
+  font-family: var(--adm-font-body-family);
+  font-size: var(--adm-font-size-btn);
+  font-weight: var(--adm-font-weight-semibold);
+  letter-spacing: var(--adm-tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--adm-duration-ui) var(--adm-ease-ui),
+    background-color var(--adm-duration-ui) var(--adm-ease-ui),
+    border-color var(--adm-duration-ui) var(--adm-ease-ui),
+    transform var(--adm-duration-press) var(--adm-ease-ui),
+    opacity var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-btn:hover {
+  --adm-btn-bg: color-mix(in srgb, var(--adm-color-accent) 88%, #000);
+  --adm-btn-border: color-mix(in srgb, var(--adm-color-accent) 88%, #000);
+  color: var(--adm-btn-color);
+}
+
+.adm-btn:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 3px;
+}
+
+.adm-btn:active {
+  transform: scale(0.97);
+}
+
+.adm-btn--secondary {
+  --adm-btn-bg: transparent;
+  --adm-btn-color: var(--adm-color-text);
+  --adm-btn-border: var(--adm-color-text);
+}
+
+.adm-btn--secondary:hover {
+  --adm-btn-bg: var(--adm-color-text);
+  --adm-btn-color: var(--adm-color-bg);
+  --adm-btn-border: var(--adm-color-text);
+}
+
+.adm-btn--ghost-light {
+  --adm-btn-bg: transparent;
+  --adm-btn-color: var(--adm-color-white);
+  --adm-btn-border: var(--adm-color-white);
+}
+
+.adm-btn--ghost-light:hover {
+  --adm-btn-bg: var(--adm-color-white);
+  --adm-btn-color: var(--adm-color-text);
+}
+
+.adm-btn__icon {
+  width: 0.85em;
+  height: 0.85em;
+  flex-shrink: 0;
+}
+
+.adm-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--adm-space-s);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Media helpers                                                              */
+/* -------------------------------------------------------------------------- */
+
+.adm-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--adm-radius-media);
+  background-color: var(--adm-color-bg-alt);
+}
+
+.adm-media img,
+.adm-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--adm-duration-image) var(--adm-ease-drawer),
+    opacity var(--adm-duration-image) var(--adm-ease-drawer);
+}
+
+.adm-media--cover {
+  aspect-ratio: 1 / 1;
+}
+
+.adm-media--cinema {
+  aspect-ratio: 16 / 9;
+}
+
+.adm-media--portrait {
+  aspect-ratio: 4 / 5;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Motion foundations                                                         */
+/* -------------------------------------------------------------------------- */
+
+.adm-reveal {
+  opacity: 0;
+  transform: translateY(var(--adm-reveal-distance));
+  transition:
+    opacity var(--adm-duration-reveal) var(--adm-ease-ui),
+    transform var(--adm-duration-reveal) var(--adm-ease-ui);
+  transition-delay: var(--adm-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.adm-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.adm-reveal-stagger > *:nth-child(1) {
+  --adm-reveal-delay: 0ms;
+}
+.adm-reveal-stagger > *:nth-child(2) {
+  --adm-reveal-delay: 50ms;
+}
+.adm-reveal-stagger > *:nth-child(3) {
+  --adm-reveal-delay: 100ms;
+}
+.adm-reveal-stagger > *:nth-child(4) {
+  --adm-reveal-delay: 150ms;
+}
+.adm-reveal-stagger > *:nth-child(5) {
+  --adm-reveal-delay: 200ms;
+}
+.adm-reveal-stagger > *:nth-child(6) {
+  --adm-reveal-delay: 250ms;
+}
+.adm-reveal-stagger > *:nth-child(7) {
+  --adm-reveal-delay: 300ms;
+}
+.adm-reveal-stagger > *:nth-child(8) {
+  --adm-reveal-delay: 350ms;
+}
+
+.adm-hover-lift {
+  transition: transform var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.adm-parallax {
+  will-change: transform;
+}
+
+/* Carousel shell — behavior added in later phases */
+.adm-carousel {
+  position: relative;
+  overflow: hidden;
+}
+
+.adm-carousel__track {
+  display: flex;
+  align-items: center;
+  gap: var(--adm-space-m);
+}
+
+.adm-carousel__nav {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--adm-color-text) 25%, transparent);
+  background: color-mix(in srgb, var(--adm-color-white) 55%, transparent);
+  color: var(--adm-color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--adm-duration-ui) var(--adm-ease-ui),
+    border-color var(--adm-duration-ui) var(--adm-ease-ui),
+    transform var(--adm-duration-press) var(--adm-ease-ui);
+}
+
+.adm-carousel__nav:hover {
+  background: var(--adm-color-white);
+  border-color: var(--adm-color-text);
+}
+
+.adm-carousel__nav:active {
+  transform: scale(0.93);
+}
+
+.adm-carousel__nav:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-reveal,
+  .adm-reveal.is-visible,
+  .adm-media img,
+  .adm-media video,
+  .adm-hover-lift,
+  .adm-hover-lift:hover,
+  .adm-btn,
+  .adm-btn:active,
+  .adm-carousel__nav,
+  .adm-carousel__nav:active,
+  .adm-parallax {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+html.adm-reduced-motion .adm-reveal,
+html.adm-reduced-motion .adm-reveal.is-visible,
+html.adm-reduced-motion .adm-parallax {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Utilities                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.adm-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.adm-text-center {
+  text-align: center;
+}
+
+.adm-text-left {
+  text-align: left;
+}
+
+.adm-text-right {
+  text-align: right;
+}
+
+.adm-accent {
+  color: var(--adm-color-accent);
+}
+
+.adm-bg-sky {
+  background-color: var(--adm-color-sky);
+}
+
+.adm-bg-sunset {
+  background-color: var(--adm-color-sunset);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive foundations                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 989px) {
+  .adm-btn-group {
+    width: 100%;
+  }
+
+  .adm-btn-group .adm-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .adm-section {
+    padding-block: var(--adm-space-section-sm);
+  }
+
+  .adm-full-bleed {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+}
+
+/* Prevent horizontal overflow on ADM layouts */
+.adm-theme .adm-section,
+.adm-theme .adm-full-bleed,
+.adm-theme .adm-container {
+  overflow-x: clip;
+}

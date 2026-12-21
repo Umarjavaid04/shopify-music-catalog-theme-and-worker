@@ -1,0 +1,190 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign intro = section.settings.intro
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign submit_label = section.settings.submit_label | default: 'Send Message'
+  assign aside = section.settings.aside_text
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} .adm-contact {
+    --adm-contact-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-contact"
+  data-adm-contact
+  aria-label="{{ section.settings.accessibility_label | default: 'Contact form' | escape }}"
+>
+  <div class="adm-contact__inner adm-reveal">
+    {%- if intro != blank -%}
+      <p class="adm-contact__intro">{{ intro | escape }}</p>
+    {%- endif -%}
+
+    {%- form 'contact', id: 'AdmContactForm', class: 'adm-contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <div class="adm-contact__status adm-contact__status--success" role="status" tabindex="-1" autofocus>
+          {{ section.settings.success_message | default: 'Thank you — your message has been sent.' | escape }}
+        </div>
+      {%- elsif form.errors -%}
+        <div class="adm-contact__status adm-contact__status--error" role="alert" tabindex="-1" autofocus>
+          {{ section.settings.error_message | default: 'Please correct the highlighted fields and try again.' | escape }}
+          <ul>
+            {%- for field in form.errors -%}
+              <li>
+                <a href="#AdmContactForm-{{ field }}">
+                  {{ form.errors.translated_fields[field] | default: field | capitalize }}
+                  {{ form.errors.messages[field] }}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      <div class="adm-contact__fields">
+        <div class="adm-contact__row">
+          <div class="adm-contact__field">
+            <label for="AdmContactForm-name">{{ section.settings.name_label | default: 'Name' | escape }}</label>
+            <input
+              id="AdmContactForm-name"
+              type="text"
+              name="contact[name]"
+              autocomplete="name"
+              value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+            >
+          </div>
+          <div class="adm-contact__field">
+            <label for="AdmContactForm-email">{{ section.settings.email_label | default: 'Email' | escape }}</label>
+            <input
+              id="AdmContactForm-email"
+              type="email"
+              name="contact[email]"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-required="true"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              {% if form.errors contains 'email' %}
+                aria-invalid="true"
+              {% endif %}
+            >
+          </div>
+        </div>
+
+        <div class="adm-contact__field">
+          <label for="AdmContactForm-subject">{{ section.settings.subject_label | default: 'Subject' | escape }}</label>
+          <input
+            id="AdmContactForm-subject"
+            type="text"
+            name="contact[subject]"
+            value="{% if form.subject %}{{ form.subject }}{% endif %}"
+          >
+        </div>
+
+        <div class="adm-contact__field">
+          <label for="AdmContactForm-body">{{ section.settings.message_label | default: 'Message' | escape }}</label>
+          <textarea
+            id="AdmContactForm-body"
+            name="contact[body]"
+            aria-required="true"
+          >{% if form.body %}{{ form.body }}{% endif %}</textarea>
+        </div>
+
+        <div class="adm-contact__submit">
+          <button type="submit" class="adm-btn">
+            <span>{{ submit_label | escape }}</span>
+            <span class="adm-btn__icon" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    {%- endform -%}
+
+    {%- if aside != blank -%}
+      <div class="adm-contact__aside">{{ aside | escape | newline_to_br }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Contact",
+  "tag": "section",
+  "class": "section-adm-contact",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Share a note about collaborations, music inquiries, or press. We’ll respond as soon as we can."
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "subject_label",
+      "label": "Subject label",
+      "default": "Subject"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit label",
+      "default": "Send Message"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you — your message has been sent."
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Please correct the highlighted fields and try again."
+    },
+    {
+      "type": "textarea",
+      "id": "aside_text",
+      "label": "Additional contact note",
+      "info": "Optional public business note only. Do not add private personal details."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Contact form"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Contact"
+    }
+  ]
+}
+{% endschema %}

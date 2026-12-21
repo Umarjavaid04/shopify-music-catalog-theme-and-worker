@@ -1,0 +1,17 @@
+name = "adm-music-library"
+main = "src/worker.js"
+compatibility_date = "2025-03-01"
+
+# Deploy with merchant-owned Cloudflare account:
+#   npx wrangler login
+#   npx wrangler secret put SHOPIFY_SHOP
+#   npx wrangler secret put SHOPIFY_ADMIN_TOKEN
+#   npx wrangler secret put SHOPIFY_API_SECRET
+#   npx wrangler secret put ADM_SESSION_SECRET
+#   npx wrangler deploy
+#
+# Do not commit secrets. account_id is set per merchant environment.
+
+[vars]
+METAOBJECT_TYPE = "adm_music_release"
+SHOPIFY_API_VERSION = "2025-01"

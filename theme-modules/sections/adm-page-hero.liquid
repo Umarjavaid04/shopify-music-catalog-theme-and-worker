@@ -1,0 +1,114 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign intro = section.settings.intro
+  assign eyebrow = section.settings.eyebrow
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign fg = section.settings.text_color | default: '#211E1B'
+  assign pad_y = section.settings.padding_top | default: 96
+  assign pad_y_mobile = section.settings.padding_top_mobile | default: 72
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} .adm-page-hero {
+    --adm-page-hero-bg: {{ bg }};
+    --adm-page-hero-fg: {{ fg }};
+    --adm-page-hero-pad-y: {{ pad_y }}px;
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .adm-page-hero {
+      --adm-page-hero-pad-y: {{ pad_y_mobile }}px;
+    }
+  }
+</style>
+
+<section
+  class="adm-page-hero adm-reveal"
+  data-adm-page-hero
+  aria-label="{{ section.settings.accessibility_label | default: heading | escape }}"
+>
+  <div class="adm-page-hero__inner">
+    {%- if eyebrow != blank -%}
+      <p class="adm-page-hero__eyebrow adm-label">{{ eyebrow | escape }}</p>
+    {%- endif -%}
+    <hr class="adm-page-hero__rule" aria-hidden="true">
+    {%- if heading != blank -%}
+      <h1 class="adm-page-hero__title">{{ heading | escape | newline_to_br }}</h1>
+    {%- endif -%}
+    {%- if intro != blank -%}
+      <p class="adm-page-hero__intro">{{ intro | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Page Hero",
+  "tag": "section",
+  "class": "section-adm-page-hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Angela Dellutri Music"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Artists"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Songwriters and storytellers shaping the sound of an independent music label."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Page introduction"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#211E1B"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 48,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop top padding",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 40,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile top padding",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Page Hero"
+    }
+  ]
+}
+{% endschema %}

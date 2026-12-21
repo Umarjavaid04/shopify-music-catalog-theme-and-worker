@@ -1,0 +1,538 @@
+{{ 'adm-footer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-footer.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign enable_newsletter = section.settings.enable_newsletter
+  assign newsletter_eyebrow = section.settings.newsletter_eyebrow
+  assign newsletter_heading = section.settings.newsletter_heading
+  assign newsletter_description = section.settings.newsletter_description
+  assign newsletter_button = section.settings.newsletter_button_label | default: 'Subscribe'
+
+  assign logo = section.settings.logo
+  assign logo_width = section.settings.logo_width | default: 88
+  assign brand_name = section.settings.brand_name | default: shop.name
+  assign brand_description = section.settings.brand_description
+  assign brand_tagline = section.settings.brand_tagline
+
+  assign explore_menu = section.settings.explore_menu
+  assign discover_menu = section.settings.discover_menu
+  assign explore_title = section.settings.explore_heading | default: 'Explore'
+  assign discover_title = section.settings.discover_heading | default: 'Discover'
+  assign connect_title = section.settings.connect_heading | default: 'Connect'
+
+  assign copyright_text = section.settings.copyright_text | default: shop.name
+  assign show_policies = section.settings.show_policy_links
+  assign show_back_top = section.settings.show_back_to_top
+  assign show_payments = section.settings.show_payment_icons
+  assign enable_animation = section.settings.enable_animation
+
+  assign bg = section.settings.background_color | default: '#49372F'
+  assign fg = section.settings.text_color | default: '#F7EEE5'
+  assign muted = section.settings.secondary_text_color | default: '#E5D4C4'
+  assign accent = section.settings.accent_color | default: '#E2B89B'
+  assign cta = section.settings.cta_color | default: '#A65B47'
+  assign line = section.settings.divider_color | default: '#70594D'
+  assign input_bg = section.settings.input_background_color | default: '#534038'
+  assign pad_y = section.settings.padding_y | default: 60
+  assign pad_y_mobile = section.settings.padding_y_mobile | default: 48
+
+  assign socials = 'spotify,apple_music,amazon_music,youtube_music,tidal,iheartradio,instagram,facebook,youtube' | split: ','
+  assign connect_count = 0
+  for key in socials
+    assign setting_key = key | append: '_url'
+    assign social_url = section.settings[setting_key]
+    if social_url != blank
+      assign connect_count = connect_count | plus: 1
+    endif
+  endfor
+  assign show_connect = false
+  if connect_count > 0
+    assign show_connect = true
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-footer-bg-setting: {{ bg }};
+    --adm-footer-fg-setting: {{ fg }};
+    --adm-footer-muted-setting: {{ muted }};
+    --adm-footer-accent-setting: {{ accent }};
+    --adm-footer-cta-setting: {{ cta }};
+    --adm-footer-line-setting: {{ line }};
+    --adm-footer-input-bg-setting: {{ input_bg }};
+    --adm-footer-pad-y: {{ pad_y }}px;
+    --adm-footer-pad-y-mobile: {{ pad_y_mobile }}px;
+    --adm-footer-logo-width: {{ logo_width }}px;
+  }
+</style>
+
+<footer
+  id="AdmFooter-{{ section.id }}"
+  class="adm-footer"
+  data-adm-footer
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  role="contentinfo"
+>
+  <div class="adm-footer__inner">
+    {%- if enable_newsletter -%}
+      <div class="adm-footer__newsletter">
+        <div class="adm-footer__newsletter-copy" data-adm-footer-newsletter-copy>
+          {%- if newsletter_eyebrow != blank -%}
+            <p class="adm-footer__eyebrow">
+              <span class="adm-footer__eyebrow-rule" aria-hidden="true"></span>
+              <span>{{ newsletter_eyebrow | escape }}</span>
+            </p>
+          {%- endif -%}
+          {%- if newsletter_heading != blank -%}
+            <h2 class="adm-footer__newsletter-heading">{{ newsletter_heading | escape }}</h2>
+          {%- endif -%}
+          {%- if newsletter_description != blank -%}
+            <p class="adm-footer__newsletter-desc">{{ newsletter_description | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="adm-footer__form" data-adm-footer-form>
+          {%- form 'customer', id: 'AdmFooterNewsletter', class: 'adm-footer__newsletter-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="adm-footer__form-row">
+              <div class="adm-footer__field">
+                <label class="adm-footer__label" for="AdmFooterEmail-{{ section.id }}">Email</label>
+                <input
+                  id="AdmFooterEmail-{{ section.id }}"
+                  class="adm-footer__input"
+                  type="email"
+                  name="contact[email]"
+                  value="{{ form.email }}"
+                  aria-required="true"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  autocomplete="email"
+                  placeholder="Email address"
+                  required
+                  {% if form.errors %}
+                    aria-invalid="true"
+                    aria-describedby="AdmFooterNewsletter-error"
+                  {% endif %}
+                >
+              </div>
+              <button type="submit" class="adm-footer__submit" name="commit">
+                <span>{{ newsletter_button | escape }}</span>
+              </button>
+            </div>
+
+            {%- if form.errors -%}
+              <small class="adm-footer__message adm-footer__message--error" id="AdmFooterNewsletter-error" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email }}
+              </small>
+            {%- endif -%}
+            {%- if form.posted_successfully? -%}
+              <small class="adm-footer__message adm-footer__message--success" role="status" tabindex="-1">
+                {{ 'newsletter.success' | t }}
+              </small>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div
+      class="adm-footer__columns{% unless show_connect %} adm-footer__columns--no-connect{% endunless %}"
+      data-adm-footer-columns
+    >
+      <div class="adm-footer__col adm-footer__col--brand" data-adm-footer-col>
+        {%- if logo != blank -%}
+          {%- capture footer_logo_sizes -%}(max-width: 749px) 80px, {{ logo_width }}px{%- endcapture -%}
+          {{
+            logo
+            | image_url: width: 360
+            | image_tag:
+              class: 'adm-footer__brand-logo',
+              widths: '80, 96, 144, 220, 360',
+              sizes: footer_logo_sizes,
+              alt: logo.alt | default: brand_name,
+              loading: 'lazy'
+          }}
+        {%- else -%}
+          <img
+            class="adm-footer__brand-logo"
+            src="{{ 'adm-footer-monogram.png' | asset_url }}"
+            width="{{ logo_width }}"
+            height="{{ logo_width | times: 1.17 | round }}"
+            alt="{{ brand_name | escape }}"
+            loading="lazy"
+          >
+        {%- endif -%}
+
+        {%- if brand_name != blank -%}
+          <p class="adm-footer__brand-name">{{ brand_name | escape }}</p>
+        {%- endif -%}
+        {%- if brand_description != blank -%}
+          <p class="adm-footer__brand-desc">{{ brand_description | escape }}</p>
+        {%- endif -%}
+        {%- if brand_tagline != blank -%}
+          <p class="adm-footer__brand-tagline">{{ brand_tagline | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="adm-footer__col" data-adm-footer-col>
+        <h3 class="adm-footer__col-title">{{ explore_title | escape }}</h3>
+        {%- if explore_menu != blank -%}
+          <ul class="adm-footer__menu" role="list">
+            {%- for link in explore_menu.links -%}
+              <li>
+                <a href="{{ link.url }}">{{ link.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="adm-footer__col" data-adm-footer-col>
+        <h3 class="adm-footer__col-title">{{ discover_title | escape }}</h3>
+        {%- if discover_menu != blank -%}
+          <ul class="adm-footer__menu" role="list">
+            {%- for link in discover_menu.links -%}
+              <li>
+                <a href="{{ link.url }}">{{ link.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- if show_connect -%}
+        <div class="adm-footer__col adm-footer__col--connect" data-adm-footer-col>
+          <h3 class="adm-footer__col-title">{{ connect_title | escape }}</h3>
+          <ul class="adm-footer__social" role="list">
+            {%- for key in socials -%}
+              {%- assign setting_key = key | append: '_url' -%}
+              {%- assign social_url = section.settings[setting_key] -%}
+              {%- if social_url != blank -%}
+                <li>
+                  <a
+                    class="adm-footer__social-link"
+                    href="{{ social_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="{{ key | replace: '_', ' ' | capitalize }}"
+                  >
+                    {% render 'adm-social-icon', platform: key %}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="adm-footer__bottom">
+      <div class="adm-footer__legal">
+        <span>&copy; {{ 'now' | date: '%Y' }} {{ copyright_text | escape }}</span>
+        {%- if show_policies -%}
+          {%- if shop.privacy_policy != blank -%}
+            <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>
+          {%- endif -%}
+          {%- if shop.terms_of_service != blank -%}
+            <a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title | escape }}</a>
+          {%- endif -%}
+          {%- if shop.refund_policy != blank -%}
+            <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>
+          {%- endif -%}
+          {%- if shop.shipping_policy != blank -%}
+            <a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      {%- if show_back_top -%}
+        <button type="button" class="adm-footer__back-top" data-adm-footer-top>
+          <span>Back to top</span>
+          <span aria-hidden="true">↑</span>
+        </button>
+      {%- endif -%}
+
+      {%- if show_payments -%}
+        <div class="adm-footer__payments">
+          {% comment %} Dawn payment icons snippet if available {% endcomment %}
+          <ul class="list list-payment" role="list">
+            {%- for type in shop.enabled_payment_types -%}
+              <li class="list-payment__item">
+                {{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "ADM Footer",
+  "tag": "section",
+  "class": "adm-footer-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_newsletter",
+      "label": "Enable newsletter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_eyebrow",
+      "label": "Newsletter eyebrow",
+      "default": "Stay connected with the music"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Music that moves the soul."
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_description",
+      "label": "Newsletter description",
+      "default": "Discover new releases, inspirational music, and updates from Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_label",
+      "label": "Subscribe button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Footer logo",
+      "info": "Separate from the header logo. Prefer a monogram that stays clear on warm chocolate backgrounds."
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 56,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 88
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand name",
+      "default": "Angela Dellutri Music"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "Brand description",
+      "default": "An independent music label built on timeless music, creative storytelling, and meaningful releases."
+    },
+    {
+      "type": "text",
+      "id": "brand_tagline",
+      "label": "Brand tagline",
+      "default": "Sound. Inspiration. Worship."
+    },
+    {
+      "type": "header",
+      "content": "Menus"
+    },
+    {
+      "type": "text",
+      "id": "explore_heading",
+      "label": "Explore heading",
+      "default": "Explore"
+    },
+    {
+      "type": "link_list",
+      "id": "explore_menu",
+      "label": "Explore menu"
+    },
+    {
+      "type": "text",
+      "id": "discover_heading",
+      "label": "Discover heading",
+      "default": "Discover"
+    },
+    {
+      "type": "link_list",
+      "id": "discover_menu",
+      "label": "Discover menu"
+    },
+    {
+      "type": "text",
+      "id": "connect_heading",
+      "label": "Connect heading",
+      "default": "Connect"
+    },
+    {
+      "type": "header",
+      "content": "Connect links"
+    },
+    {
+      "type": "url",
+      "id": "spotify_url",
+      "label": "Spotify"
+    },
+    {
+      "type": "url",
+      "id": "apple_music_url",
+      "label": "Apple Music"
+    },
+    {
+      "type": "url",
+      "id": "amazon_music_url",
+      "label": "Amazon Music"
+    },
+    {
+      "type": "url",
+      "id": "youtube_music_url",
+      "label": "YouTube Music"
+    },
+    {
+      "type": "url",
+      "id": "tidal_url",
+      "label": "Tidal"
+    },
+    {
+      "type": "url",
+      "id": "iheartradio_url",
+      "label": "iHeartRadio"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube"
+    },
+    {
+      "type": "header",
+      "content": "Bottom bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright name",
+      "default": "Angela Dellutri Music"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policy_links",
+      "label": "Show shop policy links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_back_to_top",
+      "label": "Show Back to Top",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Colors & spacing"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#49372F"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Primary headings",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "color",
+      "id": "secondary_text_color",
+      "label": "Body text and links",
+      "default": "#E5D4C4"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Copper accent",
+      "default": "#E2B89B"
+    },
+    {
+      "type": "color",
+      "id": "cta_color",
+      "label": "Subscribe button",
+      "default": "#A65B47"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Dividers and borders",
+      "default": "#70594D"
+    },
+    {
+      "type": "color",
+      "id": "input_background_color",
+      "label": "Newsletter input background",
+      "default": "#534038"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "min": 40,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "min": 32,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile top padding",
+      "default": 48
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable entrance animation",
+      "default": true
+    }
+  ],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
+}
+{% endschema %}

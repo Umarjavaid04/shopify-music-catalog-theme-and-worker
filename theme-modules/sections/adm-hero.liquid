@@ -1,0 +1,415 @@
+{{ 'adm-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adm-hero.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign image_desktop = section.settings.image_desktop
+  assign image_mobile = section.settings.image_mobile
+  assign focal = section.settings.image_position | default: 'center center'
+  assign focal_mobile = section.settings.image_position_mobile | default: focal
+  assign height_desktop = section.settings.height_desktop | default: 650
+  assign height_mobile = section.settings.height_mobile | default: 640
+  assign overlay_opacity_mobile = section.settings.overlay_opacity_mobile
+  assign eyebrow = section.settings.eyebrow
+  assign headline = section.settings.headline
+  assign description = section.settings.description
+  assign cta_primary_label = section.settings.cta_primary_label
+  assign cta_primary_link = section.settings.cta_primary_link
+  assign cta_secondary_label = section.settings.cta_secondary_label
+  assign cta_secondary_link = section.settings.cta_secondary_link
+  assign meta_label = section.settings.meta_label
+  assign align = section.settings.text_alignment | default: 'left'
+  assign text_color = section.settings.text_color | default: '#211E1B'
+  assign overlay_opacity = section.settings.overlay_opacity | default: 0
+  assign content_width = section.settings.content_width | default: 720
+  assign headline_desktop = section.settings.headline_size_desktop | default: 96
+  assign headline_mobile = section.settings.headline_size_mobile | default: 48
+  assign enable_animation = section.settings.enable_animation
+  assign enable_parallax = section.settings.enable_parallax
+  assign gutter = section.settings.horizontal_padding_percent | default: 6
+
+  if cta_primary_link == blank
+    assign cta_primary_link = routes.all_products_collection_url
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-hero-min-height: {{ height_desktop }}px;
+    --adm-hero-min-height-mobile: {{ height_mobile }}px;
+    --adm-hero-text: {{ text_color }};
+    --adm-hero-overlay-opacity: {{ overlay_opacity }}%;
+    --adm-hero-content-width: {{ content_width }}px;
+    --adm-hero-gutter: {{ gutter }}%;
+    --adm-hero-gutter-mobile: 22px;
+    --adm-hero-focal: {{ focal }};
+    --adm-hero-focal-mobile: {{ focal_mobile }};
+    --adm-hero-headline-size: clamp(56px, 6.8vw, {{ headline_desktop }}px);
+    --adm-hero-headline-size-mobile: clamp(38px, 10.5vw, {{ headline_mobile }}px);
+    --adm-hero-align: {{ align }};
+  }
+  {%- if overlay_opacity_mobile != blank -%}
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      --adm-hero-overlay-opacity: {{ overlay_opacity_mobile }}%;
+      --adm-hero-focal: {{ focal_mobile }};
+    }
+  }
+  {%- else -%}
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      --adm-hero-focal: {{ focal_mobile }};
+    }
+  }
+  {%- endif -%}
+</style>
+
+<section
+  id="AdmHero-{{ section.id }}"
+  class="adm-hero"
+  data-adm-hero
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  data-adm-parallax="{% if enable_parallax %}true{% else %}false{% endif %}"
+  data-adm-parallax-intensity="0.12"
+  aria-label="{{ section.settings.accessibility_label | default: 'Featured introduction' | escape }}"
+>
+  <div class="adm-hero__media" data-adm-hero-parallax>
+    {%- if image_desktop != blank -%}
+      {%- liquid
+        assign desktop_image_class = 'adm-hero__image adm-hero__image--desktop'
+        if image_mobile != blank
+          assign desktop_image_class = desktop_image_class | append: ' has-mobile-alt'
+        endif
+      -%}
+      {{
+        image_desktop
+        | image_url: width: 2400
+        | image_tag:
+          class: desktop_image_class,
+          widths: '800, 1200, 1600, 2000, 2400',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: image_desktop.alt | default: shop.name
+      }}
+    {%- endif -%}
+
+    {%- if image_mobile != blank -%}
+      {{
+        image_mobile
+        | image_url: width: 1200
+        | image_tag:
+          class: 'adm-hero__image adm-hero__image--mobile',
+          widths: '400, 600, 800, 1200',
+          sizes: '100vw',
+          loading: 'eager',
+          alt: image_mobile.alt | default: shop.name
+      }}
+    {%- endif -%}
+  </div>
+
+  <div class="adm-hero__overlay" aria-hidden="true"></div>
+
+  <div class="adm-hero__inner adm-hero__inner--{{ align }}">
+    {%- if eyebrow != blank -%}
+      <p class="adm-hero__eyebrow adm-hero__reveal adm-hero__reveal--1">{{ eyebrow | escape }}</p>
+      <span class="adm-hero__rule adm-hero__reveal adm-hero__reveal--1" aria-hidden="true"></span>
+    {%- endif -%}
+
+    {%- if headline != blank -%}
+      <h1 class="adm-hero__headline adm-hero__reveal adm-hero__reveal--2">
+        {%- comment -%}
+          Intentional line breaks: each textarea line becomes one nowrap span so
+          "INSPIRATION" and "& WORSHIP." never wrap mid-phrase on desktop.
+        {%- endcomment -%}
+        {%- assign headline_br = headline | strip | newline_to_br -%}
+        {%- assign headline_lines = headline_br | split: '<br />' -%}
+        {%- if headline_lines.size == 1 -%}
+          {%- assign headline_lines = headline_br | split: '<br>' -%}
+        {%- endif -%}
+        {%- if headline_lines.size > 1 -%}
+          {%- for line in headline_lines -%}
+            {%- assign headline_line = line | strip_html | strip -%}
+            {%- if headline_line != blank -%}
+              <span class="adm-hero__headline-line">{{ headline_line | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          <span class="adm-hero__headline-line">SOUND,</span>
+          <span class="adm-hero__headline-line">INSPIRATION</span>
+          <span class="adm-hero__headline-line">&amp; WORSHIP.</span>
+        {%- endif -%}
+      </h1>
+    {%- endif -%}
+
+    {%- if description != blank -%}
+      <p class="adm-hero__description adm-hero__reveal adm-hero__reveal--3">{{ description | escape }}</p>
+    {%- endif -%}
+
+    {%- if cta_primary_label != blank or cta_secondary_label != blank -%}
+      <div class="adm-hero__actions adm-hero__reveal adm-hero__reveal--4">
+        {%- if cta_primary_label != blank -%}
+          <a class="adm-hero__btn adm-hero__btn--primary" href="{{ cta_primary_link }}">
+            {{ cta_primary_label | escape }}
+          </a>
+        {%- endif -%}
+        {%- if cta_secondary_label != blank -%}
+          <a
+            class="adm-hero__btn adm-hero__btn--secondary"
+            href="{{ cta_secondary_link | default: cta_primary_link }}"
+          >
+            {{ cta_secondary_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if meta_label != blank -%}
+      <p class="adm-hero__meta adm-hero__reveal adm-hero__reveal--5">
+        <span class="adm-hero__meta-line" aria-hidden="true"></span>
+        <span>{{ meta_label | escape }}</span>
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Hero",
+  "tag": "section",
+  "class": "section-adm-hero",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Cinematic homepage hero integrated with the ADM transparent header. Upload real photography — do not use the full homepage mockup as the background."
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Desktop background image",
+      "info": "Recommended: wide landscape with blue sky, sunrise light, mountains and wildflowers. Missing until a production asset is uploaded."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile background image",
+      "info": "Optional. Falls back to the desktop image / atmospheric gradient."
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "image_position_mobile",
+      "label": "Mobile image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center top",
+      "info": "Portrait crop often needs a higher sky/horizon bias."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Soft cream overlay",
+      "default": 0,
+      "info": "Keep low. Approved mockup avoids a dark full-image wash."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Mobile overlay opacity",
+      "default": 12,
+      "info": "Localized readability wash on small screens. Set 0 to match desktop."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "min": 560,
+      "max": 780,
+      "step": 10,
+      "unit": "px",
+      "label": "Desktop min height",
+      "default": 650,
+      "info": "Combined with the overlay header, targets ~620–680px composition at 1440px."
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "min": 480,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile min height",
+      "default": 640
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding_percent",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "unit": "%",
+      "label": "Horizontal padding",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 560,
+      "max": 820,
+      "step": 20,
+      "unit": "px",
+      "label": "Content max width",
+      "default": 720
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Independent music label"
+    },
+    {
+      "type": "textarea",
+      "id": "headline",
+      "label": "Headline",
+      "default": "SOUND,\nINSPIRATION\n& WORSHIP."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Uplifting, faith-inspired music releases from Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "cta_primary_label",
+      "label": "Primary CTA label",
+      "default": "Explore the music"
+    },
+    {
+      "type": "url",
+      "id": "cta_primary_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "cta_secondary_label",
+      "label": "Secondary CTA label",
+      "default": "Watch & listen"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_link",
+      "label": "Secondary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "meta_label",
+      "label": "Bottom editorial label",
+      "default": "01 / Sound"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Featured introduction"
+    },
+    {
+      "type": "header",
+      "content": "Typography & color"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#211E1B"
+    },
+    {
+      "type": "range",
+      "id": "headline_size_desktop",
+      "min": 72,
+      "max": 112,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop headline size",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "headline_size_mobile",
+      "min": 36,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile headline size",
+      "default": 44
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable entrance animation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_parallax",
+      "label": "Enable gentle background parallax",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Hero"
+    }
+  ]
+}
+{% endschema %}

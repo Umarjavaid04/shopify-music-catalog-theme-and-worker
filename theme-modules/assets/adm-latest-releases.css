@@ -1,0 +1,428 @@
+/**
+ * Angela Dellutri Music — Latest Releases
+ * Explicit px sizing (Dawn root ≈ 10px). Editorial grid — no card chrome.
+ */
+
+.adm-latest-releases {
+  --adm-lr-fg: var(--adm-latest-text, var(--adm-color-text));
+  --adm-lr-gap: var(--adm-latest-gap, 28px);
+  background: var(--adm-latest-bg, var(--adm-color-bg));
+  color: var(--adm-lr-fg);
+  padding-block: var(--adm-latest-pad-y, 88px);
+  overflow-x: clip;
+}
+
+.adm-latest-releases__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(100% - 80px, 1360px);
+  margin-inline: auto;
+  padding-inline: var(--adm-latest-pad-x, var(--adm-gutter, 40px));
+}
+
+/* Desktop editorial: ~24% copy rail | ~76% album grid */
+.adm-latest-releases__layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.24fr) minmax(0, 0.76fr);
+  column-gap: clamp(28px, 3.5vw, 48px);
+  align-items: start;
+}
+
+.adm-latest-releases__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.adm-latest-releases__intro {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.adm-latest-releases__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-family: var(--adm-font-display-family);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--adm-lr-fg);
+}
+
+.adm-latest-releases__eyebrow-rule {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: var(--adm-color-accent);
+  flex-shrink: 0;
+}
+
+.adm-latest-releases__heading {
+  margin: 0;
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(36px, 3.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--adm-lr-fg);
+}
+
+.adm-latest-releases__description {
+  margin: 14px 0 0;
+  max-width: 36ch;
+  font-family: var(--adm-font-body-family);
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--adm-lr-fg) 78%, transparent);
+}
+
+.adm-latest-releases__view-all {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-family: var(--adm-font-display-family);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--adm-color-accent);
+  transition:
+    color var(--adm-duration-ui) var(--adm-ease-ui),
+    transform var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-latest-releases__view-all:hover {
+  color: var(--adm-lr-fg);
+  transform: translateX(3px);
+}
+
+.adm-latest-releases__view-all:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 4px;
+}
+
+.adm-latest-releases__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--adm-lr-gap, 22px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.adm-latest-releases__card {
+  min-width: 0;
+}
+
+.adm-latest-releases__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--adm-color-bg-alt) 70%, #fff);
+}
+
+.adm-latest-releases__media-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.adm-latest-releases__media-link:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 4px;
+}
+
+.adm-latest-releases__media .adm-music-cover-root {
+  width: 100%;
+  height: 100%;
+}
+
+.adm-latest-releases__cover-img,
+.adm-latest-releases__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 1 / 1;
+  transition: transform 520ms var(--adm-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.adm-latest-releases__card:hover .adm-latest-releases__cover-img,
+.adm-latest-releases__card:hover .adm-latest-releases__media img,
+.adm-latest-releases__card:focus-within .adm-latest-releases__cover-img,
+.adm-latest-releases__card:focus-within .adm-latest-releases__media img {
+  transform: scale(1.035);
+}
+
+.adm-latest-releases__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  font-family: var(--adm-font-display-family);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--adm-lr-fg) 45%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--adm-color-sky) 28%, #fff),
+    color-mix(in srgb, var(--adm-color-sunset) 36%, #fff)
+  );
+}
+
+.adm-latest-releases__placeholder span {
+  font-family: var(--adm-font-body-family);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.adm-latest-releases__body {
+  padding-top: 16px;
+}
+
+.adm-latest-releases__type {
+  margin: 0 0 6px;
+  font-family: var(--adm-font-display-family);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--adm-color-accent);
+}
+
+.adm-latest-releases__title {
+  margin: 0;
+  font-family: var(--adm-font-editorial-family);
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--adm-lr-fg);
+}
+
+.adm-latest-releases__title:has([data-adm-music-title][hidden]) {
+  display: none;
+}
+
+.adm-latest-releases__title-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-latest-releases__title-link:hover {
+  color: var(--adm-color-accent);
+}
+
+.adm-latest-releases__title-link:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 3px;
+}
+
+.adm-latest-releases__artist {
+  margin: 6px 0 0;
+  font-family: var(--adm-font-body-family);
+  font-size: 14px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--adm-lr-fg) 72%, transparent);
+}
+
+.adm-latest-releases__date {
+  margin: 4px 0 0;
+  font-family: var(--adm-font-body-family);
+  font-size: 13px;
+  color: color-mix(in srgb, var(--adm-lr-fg) 55%, transparent);
+}
+
+.adm-latest-releases__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 14px;
+}
+
+.adm-latest-releases__listen,
+.adm-latest-releases__buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  font-family: var(--adm-font-display-family);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--adm-lr-fg);
+  border: 0;
+  background: transparent;
+  transition:
+    color var(--adm-duration-ui) var(--adm-ease-ui),
+    transform var(--adm-duration-ui) var(--adm-ease-ui);
+}
+
+.adm-latest-releases__listen {
+  color: var(--adm-color-accent);
+}
+
+.adm-latest-releases__listen:hover,
+.adm-latest-releases__buy:hover {
+  transform: translateX(3px);
+}
+
+.adm-latest-releases__listen:hover {
+  color: var(--adm-lr-fg);
+}
+
+.adm-latest-releases__buy:hover {
+  color: var(--adm-color-accent);
+}
+
+.adm-latest-releases__listen:focus-visible,
+.adm-latest-releases__buy:focus-visible {
+  outline: 2px solid var(--adm-color-accent);
+  outline-offset: 4px;
+}
+
+.adm-latest-releases__empty {
+  margin: 0;
+  font-family: var(--adm-font-body-family);
+  font-size: 15px;
+  color: color-mix(in srgb, var(--adm-lr-fg) 70%, transparent);
+}
+
+/* Scroll reveal — hide only after JS arms animation */
+.adm-latest-releases.is-anim-ready:not(.is-revealed) .adm-latest-releases__header,
+.adm-latest-releases.is-anim-ready:not(.is-revealed) .adm-latest-releases__card {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+}
+
+.adm-latest-releases[data-adm-animate='false'] .adm-latest-releases__header,
+.adm-latest-releases[data-adm-animate='false'] .adm-latest-releases__card,
+.adm-latest-releases.is-revealed .adm-latest-releases__header,
+.adm-latest-releases.is-revealed .adm-latest-releases__card {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@media screen and (max-width: 989px) {
+  .adm-latest-releases {
+    padding-block: max(48px, calc(var(--adm-latest-pad-y-mobile, 56px) + 8px));
+  }
+
+  .adm-latest-releases__inner {
+    max-width: min(100% - 40px, 1360px);
+    padding-inline: 28px;
+  }
+
+  .adm-latest-releases__layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 36px;
+  }
+
+  .adm-latest-releases__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .adm-latest-releases__header {
+    margin-bottom: 0;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .adm-latest-releases.is-anim-ready:not(.is-revealed) .adm-latest-releases__header,
+  .adm-latest-releases.is-anim-ready:not(.is-revealed) .adm-latest-releases__card {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .adm-latest-releases {
+    padding-block: var(--adm-latest-pad-y-mobile, 44px);
+  }
+
+  .adm-latest-releases__inner {
+    padding-inline: 22px;
+  }
+
+  .adm-latest-releases__layout {
+    row-gap: 22px;
+  }
+
+  .adm-latest-releases__description {
+    font-size: 15px;
+    margin-top: 10px;
+  }
+
+  .adm-latest-releases__view-all {
+    margin-top: 12px;
+  }
+
+  .adm-latest-releases__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .adm-latest-releases__heading {
+    font-size: clamp(32px, 8vw, 38px);
+  }
+
+  .adm-latest-releases__title {
+    font-size: clamp(15px, 4vw, 17px);
+  }
+
+  .adm-latest-releases__type {
+    margin-bottom: 4px;
+  }
+
+  .adm-latest-releases__actions {
+    gap: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-latest-releases[data-adm-animate='true'] .adm-latest-releases__header,
+  .adm-latest-releases[data-adm-animate='true'] .adm-latest-releases__card,
+  .adm-latest-releases__cover-img,
+  .adm-latest-releases__media img,
+  .adm-latest-releases__listen,
+  .adm-latest-releases__buy,
+  .adm-latest-releases__view-all,
+  .adm-latest-releases__title-link {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}

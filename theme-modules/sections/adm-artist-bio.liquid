@@ -1,0 +1,207 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign name = section.settings.name | default: page.title
+  assign role = section.settings.role
+  assign portrait = section.settings.portrait
+  assign initials = section.settings.initials | default: 'ADM'
+  assign back_label = section.settings.back_label | default: 'Back to Artists'
+  assign back_link = section.settings.back_link
+  if back_link == blank
+    assign back_link = pages['artists'].url | default: '/pages/artists'
+  endif
+  assign use_page_body = section.settings.use_page_body
+  assign custom_bio = section.settings.biography
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} .adm-artist-bio {
+    --adm-artist-bio-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-artist-bio"
+  data-adm-artist-bio
+  aria-label="{{ name | escape }}"
+>
+  <div class="adm-artist-bio__layout">
+    <div class="adm-artist-bio__portrait adm-reveal">
+      {%- if portrait != blank -%}
+        {{
+          portrait
+          | image_url: width: 1600
+          | image_tag:
+            class: 'adm-artist-bio__img',
+            widths: '480,720,980,1200,1600',
+            sizes: '(max-width: 989px) 90vw, 40vw',
+            loading: 'eager',
+            alt: portrait.alt | default: name
+        }}
+      {%- else -%}
+        <div class="adm-artist-feature__placeholder" aria-hidden="true">{{ initials | escape }}</div>
+      {%- endif -%}
+    </div>
+
+    <div class="adm-artist-bio__copy adm-reveal">
+      {%- if back_link != blank -%}
+        <a class="adm-artist-bio__back" href="{{ back_link }}">
+          <span aria-hidden="true">←</span>
+          <span>{{ back_label | escape }}</span>
+        </a>
+      {%- endif -%}
+
+      <h1 class="adm-artist-bio__name">{{ name | escape }}</h1>
+      {%- if role != blank -%}
+        <p class="adm-artist-bio__role adm-label">{{ role | escape }}</p>
+      {%- endif -%}
+
+      <div class="adm-artist-bio__body">
+        {%- if use_page_body and page != blank and page.content != blank -%}
+          {{ page.content }}
+        {%- elsif custom_bio != blank -%}
+          {{ custom_bio }}
+        {%- endif -%}
+      </div>
+
+      {%- assign has_platforms = false -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'platform' and block.settings.url != blank -%}
+          {%- assign has_platforms = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if has_platforms -%}
+        <div class="adm-artist-bio__platforms">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'platform' and block.settings.url != blank -%}
+              <a
+                class="adm-artist-bio__platform"
+                href="{{ block.settings.url }}"
+                {% if block.settings.open_new_tab %}
+                  target="_blank" rel="noopener noreferrer"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                {% render 'adm-platform-icon', platform: block.settings.platform, class: 'adm-artist-bio__platform-icon' %}
+                <span>{{ block.settings.label | default: block.settings.platform | escape }}</span>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Artist Biography",
+  "tag": "section",
+  "class": "section-adm-artist-bio",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Uses the page body for the full biography by default. Upload an authentic portrait when available."
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Artist name",
+      "info": "Defaults to the page title when blank."
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "Role / subtitle",
+      "default": "Artist · Songwriter"
+    },
+    {
+      "type": "image_picker",
+      "id": "portrait",
+      "label": "Portrait"
+    },
+    {
+      "type": "text",
+      "id": "initials",
+      "label": "Placeholder initials",
+      "default": "AD"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_page_body",
+      "label": "Use page body as biography",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "biography",
+      "label": "Custom biography",
+      "info": "Used only when page body is disabled."
+    },
+    {
+      "type": "text",
+      "id": "back_label",
+      "label": "Back link label",
+      "default": "Back to Artists"
+    },
+    {
+      "type": "url",
+      "id": "back_link",
+      "label": "Back link"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "platform",
+      "name": "Platform link",
+      "settings": [
+        {
+          "type": "select",
+          "id": "platform",
+          "label": "Platform",
+          "options": [
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "apple_music", "label": "Apple Music" },
+            { "value": "youtube_music", "label": "YouTube Music" },
+            { "value": "amazon_music", "label": "Amazon Music" },
+            { "value": "tidal", "label": "Tidal" },
+            { "value": "iheartradio", "label": "iHeartRadio" }
+          ],
+          "default": "spotify"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Spotify"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "URL"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open in new tab",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Artist Biography"
+    }
+  ]
+}
+{% endschema %}

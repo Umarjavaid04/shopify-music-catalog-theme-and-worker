@@ -1,0 +1,446 @@
+{{ 'component-search.css' | asset_url | stylesheet_tag }}
+{{ 'adm-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adm-header.js' | asset_url }}" defer="defer"></script>
+
+{%- if settings.predictive_search_enabled -%}
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link
+    rel="stylesheet"
+    href="{{ 'component-predictive-search.css' | asset_url }}"
+    media="print"
+    onload="this.media='all'"
+  >
+{%- endif -%}
+
+{%- liquid
+  assign menu = section.settings.menu
+  assign sticky = section.settings.enable_sticky
+  assign transparent_home = section.settings.transparent_on_homepage
+  assign header_height = section.settings.header_height | default: 88
+  assign header_gutter = section.settings.horizontal_padding_percent | default: 5.5
+  assign scroll_threshold = section.settings.scroll_threshold | default: 24
+  assign show_search = section.settings.show_search
+  assign show_account = section.settings.show_account
+  assign show_cart = section.settings.show_cart
+  assign cta_label = section.settings.cta_label | default: 'Listen Now'
+  assign cta_link = section.settings.cta_link
+  if cta_link == blank or cta_link == routes.all_products_collection_url or cta_link == '/collections/all'
+    if request.page_type == 'index'
+      assign cta_link = routes.root_url | append: '#adm-listen'
+    else
+      assign cta_link = pages['where-to-listen'].url | default: '/pages/where-to-listen'
+    endif
+  endif
+  assign solid_bg = section.settings.solid_background | default: settings.adm_color_bg | default: '#F7EEE5'
+  assign solid_fg = section.settings.solid_text_color | default: settings.adm_color_text | default: '#211E1B'
+  assign transparent_fg = section.settings.transparent_text_color | default: '#211E1B'
+  assign is_index = false
+  if request.page_type == 'index'
+    assign is_index = true
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-header-height: {{ header_height }}px;
+    --adm-header-gutter: {{ header_gutter }}%;
+    --adm-header-solid-bg: {{ solid_bg }};
+    --adm-header-solid-fg: {{ solid_fg }};
+    --adm-header-transparent-fg: {{ transparent_fg }};
+  }
+
+  #shopify-section-{{ section.id }} .adm-header__inner {
+    min-height: {{ header_height }}px;
+  }
+</style>
+
+<div
+  data-adm-header-root
+  class="adm-header-section"
+>
+  <div class="adm-header__spacer is-active" data-adm-header-spacer aria-hidden="true"></div>
+  <header
+    data-adm-header
+    data-template="{% if is_index %}index{% else %}{{ request.page_type }}{% endif %}"
+    data-sticky="{% if sticky %}true{% else %}false{% endif %}"
+    data-transparent-home="{% if transparent_home %}true{% else %}false{% endif %}"
+    data-scroll-threshold="{{ scroll_threshold }}"
+    class="adm-header{% if sticky %} adm-header--sticky{% endif %}{% if transparent_home and is_index %} adm-header--transparent{% endif %} is-solid"
+    role="banner"
+  >
+    <div class="adm-header__inner">
+      {% render 'adm-header-logo', section: section %}
+
+      <nav class="adm-header__nav" aria-label="Primary">
+        {%- if menu != blank -%}
+          <ul class="adm-header__menu" role="list">
+            {%- for link in menu.links -%}
+              <li class="adm-header__menu-item">
+                <a
+                  href="{{ link.url }}"
+                  class="adm-header__link"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{ link.title | escape }}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </nav>
+
+      <div class="adm-header__actions">
+        {%- if show_search -%}
+          {% render 'header-search', input_id: 'AdmSearch-In-Modal' %}
+        {%- endif -%}
+
+        {%- if show_account and shop.customer_accounts_enabled -%}
+          <a
+            href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+            class="adm-header__icon-btn"
+            aria-label="Account"
+          >
+            <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+          </a>
+        {%- endif -%}
+
+        {%- if show_cart -%}
+          <a
+            href="{{ routes.cart_url }}"
+            class="adm-header__icon-btn"
+            id="cart-icon-bubble"
+            {% if settings.cart_type == 'drawer' %}
+              role="button"
+              aria-haspopup="dialog"
+            {% endif %}
+          >
+            {%- if cart == empty -%}
+              <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
+            {%- else -%}
+              <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+            {%- endif -%}
+            <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
+            {%- if cart != empty -%}
+              <div class="cart-count-bubble">
+                {%- if cart.item_count < 100 -%}
+                  <span aria-hidden="true">{{ cart.item_count }}</span>
+                {%- endif -%}
+                <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+
+        <a class="adm-header__cta" href="{{ cta_link }}">
+          <span>{{ cta_label | escape }}</span>
+          <svg class="adm-header__cta-icon" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path
+              d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="square"
+            />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="adm-header__icon-btn adm-header__menu-toggle"
+          data-adm-nav-open
+          aria-expanded="false"
+          aria-controls="AdmNavDrawer-{{ section.id }}"
+          aria-label="{{ 'sections.header.menu' | t }}"
+        >
+          <span class="svg-wrapper adm-header__icon--open">{{ 'icon-hamburger.svg' | inline_asset_content }}</span>
+          <span class="svg-wrapper adm-header__icon--close">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div
+    id="AdmNavDrawer-{{ section.id }}"
+    class="adm-nav-drawer"
+    data-adm-nav-drawer
+    aria-hidden="true"
+  >
+    <div class="adm-nav-drawer__overlay" data-adm-nav-overlay></div>
+    <div
+      class="adm-nav-drawer__panel"
+      data-adm-nav-panel
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'sections.header.menu' | t }}"
+      tabindex="-1"
+    >
+      <div class="adm-nav-drawer__header">
+        <p class="adm-nav-drawer__title">{{ shop.name | escape }}</p>
+        <button
+          type="button"
+          class="adm-nav-drawer__close"
+          data-adm-nav-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <span class="svg-wrapper">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        </button>
+      </div>
+
+      <nav class="adm-nav-drawer__nav" aria-label="Primary">
+        {%- if menu != blank -%}
+          <ul class="adm-nav-drawer__list" role="list">
+            {%- for link in menu.links -%}
+              <li>
+                {%- if link.links != blank -%}
+                  <details class="adm-nav-drawer__details">
+                    <summary class="adm-nav-drawer__summary">
+                      <span>{{ link.title | escape }}</span>
+                      <svg class="adm-nav-drawer__caret" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+                        <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.25"/>
+                      </svg>
+                    </summary>
+                    <ul class="adm-nav-drawer__sublist" role="list">
+                      <li>
+                        <a class="adm-nav-drawer__link" href="{{ link.url }}">{{ link.title | escape }}</a>
+                      </li>
+                      {%- for child in link.links -%}
+                        <li>
+                          <a class="adm-nav-drawer__link" href="{{ child.url }}">{{ child.title | escape }}</a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </details>
+                {%- else -%}
+                  <a
+                    class="adm-nav-drawer__link"
+                    href="{{ link.url }}"
+                    {% if link.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{ link.title | escape }}
+                  </a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if cta_link != blank -%}
+          <a class="adm-nav-drawer__cta" href="{{ cta_link }}">
+            <span>{{ cta_label | escape }}</span>
+            <svg class="adm-header__cta-icon" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path
+                d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="square"
+              />
+            </svg>
+          </a>
+        {%- endif -%}
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if section.settings.logo %}
+      "logo": {{ section.settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% elsif settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "url": {{ request.origin | append: routes.root_url | json }}
+  }
+</script>
+
+{% schema %}
+{
+  "name": "ADM Header",
+  "class": "section-adm-header",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Premium Angela Dellutri Music header. Matches the approved homepage mockup. Uses ADM Brand colors when local colors are left default."
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "Menu",
+      "info": "Recommended order from mockup: Music, Merch, About, Videos, News, Contact."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Listen Now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link",
+      "info": "Defaults to the homepage Where to Listen section (#adm-listen). Avoid linking to All products."
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Primary logo / monogram",
+      "info": "Official ADM monogram. Shown with the horizontal wordmark when enabled."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_transparent",
+      "label": "Alternate logo (transparent header)",
+      "info": "Optional alternate mark for the transparent homepage header state."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wordmark",
+      "label": "Show wordmark beside logo",
+      "default": true,
+      "info": "Monogram left, divider, ANGELA DELLUTRI MUSIC wordmark right."
+    },
+    {
+      "type": "text",
+      "id": "wordmark_text",
+      "label": "Wordmark text",
+      "default": "Angela Dellutri Music"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "min": 36,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop monogram width",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "min": 28,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile monogram width",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "min": 64,
+      "max": 110,
+      "step": 2,
+      "unit": "px",
+      "label": "Header height",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding_percent",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "unit": "%",
+      "label": "Horizontal padding",
+      "default": 6,
+      "info": "Matches the approved mockup (~5–6% side padding)."
+    },
+    {
+      "type": "header",
+      "content": "Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Enable sticky header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_homepage",
+      "label": "Transparent homepage header",
+      "default": true,
+      "info": "Becomes transparent only when an ADM hero ([data-adm-hero]) is present. Until then, stays solid cream for readability."
+    },
+    {
+      "type": "range",
+      "id": "scroll_threshold",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Scroll distance before solid header",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "solid_background",
+      "label": "Solid header background",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "color",
+      "id": "solid_text_color",
+      "label": "Solid header text",
+      "default": "#211E1B"
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_color",
+      "label": "Transparent header text",
+      "default": "#211E1B",
+      "info": "Approved mockup uses charcoal over the bright sky hero."
+    },
+    {
+      "type": "header",
+      "content": "Utilities"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": false,
+      "info": "Hidden by default to match the approved mockup. Keep enabled if you need storefront search."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart",
+      "default": false,
+      "info": "Hidden by default to match the approved mockup. Enable for merchandise checkout access."
+    }
+  ]
+}
+{% endschema %}

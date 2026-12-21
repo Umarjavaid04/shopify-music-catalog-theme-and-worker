@@ -1,0 +1,443 @@
+{{ 'adm-latest-releases.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-music-resolver.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-latest-releases.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign eyebrow = section.settings.eyebrow
+  assign description = section.settings.description
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign text_color = section.settings.text_color | default: '#211E1B'
+  assign pad_y = section.settings.padding_y | default: 88
+  assign pad_y_mobile = section.settings.padding_y_mobile | default: 56
+  assign pad_x = section.settings.padding_x | default: 40
+  assign gap = section.settings.grid_gap | default: 26
+  assign view_label = section.settings.view_all_label
+  assign view_url = section.settings.view_all_url
+  assign enable_animation = section.settings.enable_animation
+  assign release_count = section.blocks.size
+
+  if view_url == blank
+    assign view_url = routes.all_products_collection_url
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-latest-bg: {{ bg }};
+    --adm-latest-text: {{ text_color }};
+    --adm-latest-pad-y: {{ pad_y }}px;
+    --adm-latest-pad-y-mobile: {{ pad_y_mobile }}px;
+    --adm-latest-pad-x: {{ pad_x }}px;
+    --adm-latest-gap: {{ gap }}px;
+  }
+</style>
+
+<section
+  id="AdmLatestReleases-{{ section.id }}"
+  class="adm-latest-releases"
+  data-adm-latest-releases
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Latest releases' | escape }}"
+>
+  <div class="adm-latest-releases__inner">
+    <div class="adm-latest-releases__layout">
+    <header class="adm-latest-releases__header" data-adm-lr-header>
+      <div class="adm-latest-releases__intro">
+        {%- if eyebrow != blank -%}
+          <p class="adm-latest-releases__eyebrow">
+            <span class="adm-latest-releases__eyebrow-rule" aria-hidden="true"></span>
+            <span>{{ eyebrow | escape }}</span>
+          </p>
+        {%- endif -%}
+        {%- if heading != blank -%}
+          <h2 class="adm-latest-releases__heading">{{ heading | escape }}</h2>
+        {%- endif -%}
+        {%- if description != blank -%}
+          <p class="adm-latest-releases__description">{{ description | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if view_label != blank -%}
+        <a class="adm-latest-releases__view-all" href="{{ view_url }}">
+          <span>{{ view_label | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      {%- endif -%}
+    </header>
+
+    {%- if release_count == 0 -%}
+      <p class="adm-latest-releases__empty">Add release blocks in the theme editor to populate Latest Releases.</p>
+    {%- else -%}
+      <ul class="adm-latest-releases__grid" data-adm-lr-grid>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign music_release = block.settings.music_release
+            assign source_url = block.settings.source_url | strip
+            assign auto_fetch = block.settings.auto_fetch_artwork
+            assign artwork = block.settings.artwork
+            assign title = block.settings.title
+            assign artist_name = block.settings.artist_name
+            assign release_type = block.settings.release_type
+            assign release_date = block.settings.release_date
+            assign listen_url = block.settings.listen_url
+            assign purchase_url = block.settings.purchase_url
+            assign a11y = block.settings.accessible_description
+
+            if music_release != blank
+              if source_url == blank and music_release.source_url.value != blank
+                assign source_url = music_release.source_url.value
+              endif
+              if title == blank and music_release.title.value != blank
+                assign title = music_release.title.value
+              endif
+              if artist_name == blank and music_release.artist_name.value != blank
+                assign artist_name = music_release.artist_name.value
+              endif
+              if release_type == blank and music_release.release_type.value != blank
+                assign release_type = music_release.release_type.value
+              endif
+              if release_date == blank and music_release.release_date.value != blank
+                assign release_date = music_release.release_date.value
+              endif
+              if listen_url == blank and music_release.url_spotify.value != blank
+                assign listen_url = music_release.url_spotify.value
+              endif
+              if listen_url == blank and music_release.url_apple_music.value != blank
+                assign listen_url = music_release.url_apple_music.value
+              endif
+              if listen_url == blank and music_release.source_url.value != blank
+                assign listen_url = music_release.source_url.value
+              endif
+              if purchase_url == blank and music_release.url_purchase.value != blank
+                assign purchase_url = music_release.url_purchase.value
+              endif
+            endif
+
+            if listen_url == blank and source_url != blank
+              assign listen_url = source_url
+            endif
+            assign destination_url = listen_url
+            if a11y == blank
+              assign a11y = title | default: 'Album artwork'
+            endif
+
+            assign title_is_manual = false
+            if block.settings.title != blank
+              assign title_is_manual = true
+            endif
+            assign type_is_manual = false
+            if block.settings.release_type != blank
+              assign type_is_manual = true
+            endif
+            assign destination_external = false
+            if destination_url != blank and destination_url contains 'http'
+              assign destination_external = true
+            endif
+          -%}
+          <li
+            class="adm-latest-releases__card"
+            data-adm-lr-card
+            data-adm-music-unit
+            data-source-url="{{ source_url | escape }}"
+            data-auto-fetch="{% if auto_fetch %}true{% else %}false{% endif %}"
+            data-manual-title="{% if title_is_manual %}{{ title | escape }}{% endif %}"
+            data-manual-artist="{{ artist_name | escape }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="adm-latest-releases__media">
+              {%- if destination_url != blank -%}
+                <a
+                  class="adm-latest-releases__media-link"
+                  href="{{ destination_url }}"
+                  {% if destination_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+                  aria-label="{{ a11y | escape }}"
+                >
+              {%- endif -%}
+              {% render 'adm-music-cover',
+                release: music_release,
+                manual_image: artwork,
+                source_url: source_url,
+                auto_fetch: auto_fetch,
+                manual_title: title,
+                manual_artist: artist_name,
+                alt: a11y,
+                class: 'adm-latest-releases__cover-img',
+                sizes: '(min-width: 990px) min(300px, 22vw), 50vw',
+                loading: 'lazy',
+                placeholder_label: 'Album',
+                placeholder_class: 'adm-latest-releases__placeholder',
+                title_selector_value: title
+              %}
+              {%- if destination_url != blank -%}
+                </a>
+              {%- endif -%}
+            </div>
+
+            <div class="adm-latest-releases__body">
+              <p
+                class="adm-latest-releases__type"
+                data-adm-music-type
+                {% if type_is_manual %}data-manual-type="true"{% endif %}
+                {% if release_type == blank %}hidden{% endif %}
+              >{{ release_type | escape }}</p>
+
+              <h3 class="adm-latest-releases__title">
+                {%- if destination_url != blank -%}
+                  <a
+                    class="adm-latest-releases__title-link"
+                    href="{{ destination_url }}"
+                    data-adm-music-title
+                    {% if title == blank %}hidden{% endif %}
+                    {% if destination_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+                  >{{ title | escape }}</a>
+                {%- else -%}
+                  <span data-adm-music-title {% if title == blank %}hidden{% endif %}>{{ title | escape }}</span>
+                {%- endif -%}
+              </h3>
+
+              <p
+                class="adm-latest-releases__artist"
+                data-adm-music-artist
+                {% if artist_name == blank %}hidden{% endif %}
+              >{{ artist_name | escape }}</p>
+
+              {%- if release_date != blank -%}
+                <p class="adm-latest-releases__date">{{ release_date | escape }}</p>
+              {%- endif -%}
+
+              {%- if listen_url != blank or purchase_url != blank -%}
+                <div class="adm-latest-releases__actions">
+                  {%- if listen_url != blank -%}
+                    <a
+                      class="adm-latest-releases__listen"
+                      href="{{ listen_url }}"
+                      {% if listen_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+                    >
+                      <span>Listen Now</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  {%- endif -%}
+                  {%- if purchase_url != blank -%}
+                    <a
+                      class="adm-latest-releases__buy"
+                      href="{{ purchase_url }}"
+                      {% if purchase_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+                    >
+                      <span>Purchase</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Latest Releases",
+  "tag": "section",
+  "class": "section-adm-latest-releases",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Editorial album grid using the shared ADM music artwork resolver. Manual image picker always overrides auto-fetched covers. No cart buttons."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Discography"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Latest Releases"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Recent music releases from the Angela Dellutri Music catalogue."
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View All Releases"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "View all URL"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Latest releases"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#211E1B"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Section padding desktop (vertical)",
+      "min": 40,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "label": "Section padding mobile (vertical)",
+      "min": 32,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Section padding (horizontal)",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Grid spacing",
+      "min": 24,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable scroll reveal animation",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "release",
+      "name": "Release",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "music_release",
+          "label": "Music release (library)",
+          "metaobject_type": "adm_music_release",
+          "info": "Optional reusable library entry."
+        },
+        {
+          "type": "text",
+          "id": "source_url",
+          "label": "Music source URL",
+          "info": "Spotify, Apple Music, YouTube, or YouTube Music. Artwork fetches in-browser."
+        },
+        {
+          "type": "checkbox",
+          "id": "auto_fetch_artwork",
+          "label": "Automatically fetch artwork",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "artwork",
+          "label": "Manual album artwork",
+          "info": "Upload or replace cover art. Always overrides auto-fetched artwork. Destination links stay independent of this image."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Album title",
+          "info": "Optional. Leave blank to use auto-fetched title."
+        },
+        {
+          "type": "text",
+          "id": "artist_name",
+          "label": "Artist name"
+        },
+        {
+          "type": "text",
+          "id": "release_type",
+          "label": "Release type",
+          "default": "Album"
+        },
+        {
+          "type": "text",
+          "id": "release_date",
+          "label": "Release date",
+          "info": "Optional display string (for example 2024)."
+        },
+        {
+          "type": "url",
+          "id": "listen_url",
+          "label": "Destination / Listen Now URL",
+          "info": "Used for artwork, title, and Listen Now. Falls back to the music source URL when blank."
+        },
+        {
+          "type": "url",
+          "id": "purchase_url",
+          "label": "Purchase URL"
+        },
+        {
+          "type": "text",
+          "id": "accessible_description",
+          "label": "Accessible description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Latest Releases",
+      "blocks": [
+        { "type": "release", "settings": { "title": "Release One", "release_type": "Album" } },
+        { "type": "release", "settings": { "title": "Release Two", "release_type": "EP" } },
+        { "type": "release", "settings": { "title": "Release Three", "release_type": "Single" } },
+        { "type": "release", "settings": { "title": "Release Four", "release_type": "Album" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,544 @@
+{{ 'adm-featured-release.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'adm-music-resolver.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-featured-release.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  comment
+    Data: source URL auto-fetch + optional metaobject + manual overrides.
+    Layout unchanged.
+  endcomment
+
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign pad_y = section.settings.padding_y | default: 40
+  assign pad_x = section.settings.padding_x | default: 68
+  assign enable_animation = section.settings.enable_animation
+
+  assign label_eyebrow = section.settings.label_eyebrow
+  assign brand_heading = section.settings.brand_heading
+  assign label_description = section.settings.label_description
+  assign about_cta_label = section.settings.about_cta_label
+  assign about_cta_link = section.settings.about_cta_link
+
+  assign music_release = section.settings.music_release
+  assign source_url = section.settings.source_url | strip
+  assign auto_fetch = section.settings.auto_fetch_artwork
+  assign artwork = section.settings.artwork
+  assign artwork_alt = section.settings.artwork_alt
+  assign artist_name = section.settings.artist_name
+
+  assign release_eyebrow = section.settings.release_eyebrow
+  assign release_title = section.settings.release_title
+  assign release_description = section.settings.release_description
+  assign audio_url = section.settings.audio_url | strip
+  assign audio_label = section.settings.audio_label | default: 'Track Preview'
+  assign spotify_url = section.settings.spotify_url
+  assign amazon_url = section.settings.amazon_url
+  assign youtube_url = section.settings.youtube_url
+  assign explore_label = section.settings.explore_cta_label
+  assign explore_link = section.settings.explore_cta_link
+
+  if music_release != blank
+    if source_url == blank and music_release.source_url.value != blank
+      assign source_url = music_release.source_url.value
+    endif
+    if release_title == blank and music_release.title.value != blank
+      assign release_title = music_release.title.value
+    endif
+    if artist_name == blank and music_release.artist_name.value != blank
+      assign artist_name = music_release.artist_name.value
+    endif
+    if release_description == blank and music_release.description.value != blank
+      assign release_description = music_release.description.value
+    endif
+    if audio_url == blank and music_release.preview_audio_url.value != blank
+      assign audio_url = music_release.preview_audio_url.value
+    endif
+    if spotify_url == blank and music_release.url_spotify.value != blank
+      assign spotify_url = music_release.url_spotify.value
+    endif
+    if amazon_url == blank and music_release.url_amazon_music.value != blank
+      assign amazon_url = music_release.url_amazon_music.value
+    endif
+    if youtube_url == blank and music_release.url_youtube.value != blank
+      assign youtube_url = music_release.url_youtube.value
+    endif
+    if explore_link == blank and music_release.url_purchase.value != blank
+      assign explore_link = music_release.url_purchase.value
+    endif
+  endif
+
+  if about_cta_link == blank
+    assign about_cta_link = routes.root_url
+  endif
+  if explore_link == blank
+    assign explore_link = routes.all_products_collection_url
+  endif
+  if artwork_alt == blank
+    assign artwork_alt = release_title | default: shop.name
+  endif
+
+  assign has_cover = false
+  if artwork != blank
+    assign has_cover = true
+  elsif music_release != blank
+    if music_release.artwork_manual.value != blank or music_release.artwork_fetched_url.value != blank
+      assign has_cover = true
+    endif
+  elsif source_url != blank and auto_fetch
+    assign has_cover = true
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-fr-bg: {{ bg }};
+    --adm-fr-pad-y: {{ pad_y }}px;
+    --adm-fr-pad-x: {{ pad_x }}px;
+  }
+
+  /* Section-scoped description guard — survives asset cache / nested-grid regressions */
+  #shopify-section-{{ section.id }} .adm-fr-about-text {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  #shopify-section-{{ section.id }} .adm-featured-release__text-link {
+    white-space: nowrap;
+  }
+</style>
+
+<section
+  id="AdmFeaturedRelease-{{ section.id }}"
+  class="adm-featured-release"
+  data-adm-featured-release
+  data-adm-music-unit
+  data-source-url="{{ source_url | escape }}"
+  data-auto-fetch="{% if auto_fetch %}true{% else %}false{% endif %}"
+  data-manual-title="{{ release_title | escape }}"
+  data-manual-artist="{{ artist_name | escape }}"
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  aria-label="{{ section.settings.accessibility_label | default: 'About the label and featured release' | escape }}"
+>
+  <div class="adm-featured-release__inner">
+    {%- comment -%} Flat 4-col: brand | copy | artwork | release {%- endcomment -%}
+    <div class="adm-featured-release__brand adm-reveal">
+      {%- if label_eyebrow != blank -%}
+        <p class="adm-featured-release__eyebrow">
+          <span class="adm-featured-release__eyebrow-rule" aria-hidden="true"></span>
+          <span>{{ label_eyebrow | escape }}</span>
+        </p>
+      {%- endif -%}
+
+      {%- if brand_heading != blank -%}
+        <h2 class="adm-featured-release__brand-title">
+          {%- assign brand_br = brand_heading | strip | newline_to_br -%}
+          {%- assign brand_lines = brand_br | split: '<br />' -%}
+          {%- if brand_lines.size == 1 -%}
+            {%- assign brand_lines = brand_br | split: '<br>' -%}
+          {%- endif -%}
+          {%- for line in brand_lines -%}
+            {%- assign brand_line = line | strip_html | strip -%}
+            {%- if brand_line != blank -%}
+              <span class="adm-featured-release__brand-line">{{ brand_line | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        </h2>
+      {%- endif -%}
+    </div>
+
+    <div class="adm-featured-release__copy adm-reveal">
+      {%- if label_description != blank -%}
+        <p class="adm-fr-about-text">{{ label_description | escape | strip_newlines }}</p>
+      {%- endif -%}
+
+      {%- if about_cta_label != blank -%}
+        <a class="adm-featured-release__text-link" href="{{ about_cta_link }}">
+          <span>{{ about_cta_label | escape }}</span>
+          <span class="adm-featured-release__text-link-icon" aria-hidden="true">↗</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="adm-featured-release__artwork adm-reveal">
+      <div class="adm-featured-release__artwork-frame{% if has_cover %} has-image{% endif %}">
+        {% render 'adm-music-cover',
+          release: music_release,
+          manual_image: artwork,
+          source_url: source_url,
+          auto_fetch: auto_fetch,
+          manual_title: release_title,
+          manual_artist: artist_name,
+          alt: artwork_alt,
+          class: 'adm-featured-release__image',
+          sizes: '(min-width: 990px) 25vw, (min-width: 750px) 40vw, 80vw',
+          loading: 'lazy',
+          placeholder_label: 'Album artwork',
+          placeholder_class: 'adm-featured-release__artwork-placeholder'
+        %}
+      </div>
+    </div>
+
+    {%- comment -%} Right: Featured release {%- endcomment -%}
+    <div class="adm-featured-release__release adm-reveal">
+      {%- if release_eyebrow != blank -%}
+        <p class="adm-featured-release__release-eyebrow">{{ release_eyebrow | escape }}</p>
+      {%- endif -%}
+
+      <h3
+        class="adm-featured-release__release-title"
+        data-adm-music-title
+        data-adm-music-title-line
+        {% if release_title == blank %}hidden{% endif %}
+      >
+        {%- if release_title != blank -%}
+          {%- assign title_br = release_title | strip | newline_to_br -%}
+          {%- assign title_lines = title_br | split: '<br />' -%}
+          {%- if title_lines.size == 1 -%}
+            {%- assign title_lines = title_br | split: '<br>' -%}
+          {%- endif -%}
+          {%- for line in title_lines -%}
+            {%- assign title_line = line | strip_html | strip -%}
+            {%- if title_line != blank -%}
+              <span class="adm-featured-release__release-title-line">{{ title_line | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </h3>
+
+      {%- if artist_name != blank -%}
+        <p class="adm-featured-release__release-description" data-adm-music-artist>{{ artist_name | escape }}</p>
+      {%- else -%}
+        <p class="adm-featured-release__release-description" data-adm-music-artist hidden></p>
+      {%- endif -%}
+
+      {%- if release_description != blank -%}
+        <p class="adm-featured-release__release-description">{{ release_description | escape }}</p>
+      {%- endif -%}
+
+      {%- if audio_url != blank -%}
+        <div
+          class="adm-featured-release__player"
+          data-adm-audio-player
+          data-adm-audio-src="{{ audio_url | escape }}"
+        >
+          <audio data-adm-audio preload="metadata" src="{{ audio_url | escape }}">
+            Your browser does not support the audio element.
+          </audio>
+
+          <button
+            type="button"
+            class="adm-featured-release__play"
+            data-adm-audio-play
+            aria-pressed="false"
+            aria-label="Play preview"
+          >
+            <svg class="adm-featured-release__play-icon adm-featured-release__play-icon--play" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M3 1.5v11l9-5.5-9-5.5Z"></path>
+            </svg>
+            <svg class="adm-featured-release__play-icon adm-featured-release__play-icon--pause" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M3 2h3v10H3V2Zm5 0h3v10H8V2Z"></path>
+            </svg>
+          </button>
+
+          <div class="adm-featured-release__player-meta">
+            <p class="adm-featured-release__player-label">{{ audio_label | escape }}</p>
+            <input
+              class="adm-featured-release__seek"
+              type="range"
+              data-adm-audio-seek
+              min="0"
+              max="0"
+              value="0"
+              step="0.01"
+              aria-label="Seek preview"
+              aria-valuemin="0"
+              aria-valuemax="0"
+              aria-valuenow="0"
+            >
+            <div class="adm-featured-release__time">
+              <span data-adm-audio-current>0:00</span>
+              <span data-adm-audio-duration>—:—</span>
+            </div>
+          </div>
+
+          <p class="adm-featured-release__player-error" data-adm-audio-error hidden></p>
+        </div>
+      {%- endif -%}
+
+      {%- if spotify_url != blank or amazon_url != blank or youtube_url != blank -%}
+        <ul class="adm-featured-release__streams">
+          {%- if spotify_url != blank -%}
+            <li>
+              <a
+                class="adm-featured-release__stream-link"
+                href="{{ spotify_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Spotify ↗
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if amazon_url != blank -%}
+            <li>
+              <a
+                class="adm-featured-release__stream-link"
+                href="{{ amazon_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Amazon Music ↗
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if youtube_url != blank -%}
+            <li>
+              <a
+                class="adm-featured-release__stream-link"
+                href="{{ youtube_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YouTube ↗
+              </a>
+            </li>
+          {%- endif -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if explore_label != blank -%}
+        <a class="adm-featured-release__cta" href="{{ explore_link }}">
+          <span>{{ explore_label | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Featured Release",
+  "tag": "section",
+  "class": "section-adm-featured-release",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Editorial About the Label + featured release block from the approved homepage mockup. Audio URL should point to a file hosted in Shopify Files (or another HTTPS audio source)."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "min": 32,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "min": 48,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 68
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "About the label and featured release"
+    },
+    {
+      "type": "header",
+      "content": "About the Label"
+    },
+    {
+      "type": "text",
+      "id": "label_eyebrow",
+      "label": "Label eyebrow",
+      "default": "The Label"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_heading",
+      "label": "Brand heading",
+      "default": "ANGELA\nDELLUTRI\nMUSIC",
+      "info": "One word per line for the stacked editorial title."
+    },
+    {
+      "type": "textarea",
+      "id": "label_description",
+      "label": "Label description",
+      "default": "An independent music label built on a passion for timeless music, creative storytelling, and a commitment to meaningful releases."
+    },
+    {
+      "type": "text",
+      "id": "about_cta_label",
+      "label": "About CTA label",
+      "default": "About the Label"
+    },
+    {
+      "type": "url",
+      "id": "about_cta_link",
+      "label": "About CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Music release library"
+    },
+    {
+      "type": "metaobject",
+      "id": "music_release",
+      "label": "Featured music release",
+      "metaobject_type": "adm_music_release",
+      "info": "Optional reusable library entry. Manual fields and source URL below override when filled."
+    },
+    {
+      "type": "header",
+      "content": "Dynamic artwork (app-free)"
+    },
+    {
+      "type": "text",
+      "id": "source_url",
+      "label": "Music source URL",
+      "info": "Paste a Spotify, Apple Music, YouTube, or YouTube Music URL. Artwork resolves in the browser — no app required."
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_fetch_artwork",
+      "label": "Automatically fetch artwork",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Album artwork"
+    },
+    {
+      "type": "image_picker",
+      "id": "artwork",
+      "label": "Manual album artwork",
+      "info": "Required control for every music surface. Upload or replace cover art here — always overrides auto-fetched artwork when set. Square cover preferred. Destination/stream links stay independent of this image."
+    },
+    {
+      "type": "text",
+      "id": "artwork_alt",
+      "label": "Artwork alt text"
+    },
+    {
+      "type": "header",
+      "content": "Featured release"
+    },
+    {
+      "type": "text",
+      "id": "release_eyebrow",
+      "label": "Release eyebrow",
+      "default": "01 / Featured Release"
+    },
+    {
+      "type": "textarea",
+      "id": "release_title",
+      "label": "Release title",
+      "default": "IN HIS\nPRESENCE",
+      "info": "Leave blank to use auto-fetched title when a source URL is set."
+    },
+    {
+      "type": "text",
+      "id": "artist_name",
+      "label": "Artist name",
+      "info": "Optional manual override. Auto-filled from Apple Music / YouTube when available."
+    },
+    {
+      "type": "textarea",
+      "id": "release_description",
+      "label": "Release description",
+      "default": "Songs of faith, hope, and worship for every season of life."
+    },
+    {
+      "type": "header",
+      "content": "Audio preview"
+    },
+    {
+      "type": "text",
+      "id": "audio_url",
+      "label": "Audio preview URL",
+      "info": "Paste the HTTPS URL of an uploaded Shopify Files audio asset. Leave blank to hide the player."
+    },
+    {
+      "type": "text",
+      "id": "audio_label",
+      "label": "Audio label",
+      "default": "Track Preview"
+    },
+    {
+      "type": "header",
+      "content": "Streaming links"
+    },
+    {
+      "type": "url",
+      "id": "spotify_url",
+      "label": "Spotify URL"
+    },
+    {
+      "type": "url",
+      "id": "amazon_url",
+      "label": "Amazon Music URL"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "header",
+      "content": "Explore CTA"
+    },
+    {
+      "type": "text",
+      "id": "explore_cta_label",
+      "label": "Explore CTA label",
+      "default": "Explore Release"
+    },
+    {
+      "type": "url",
+      "id": "explore_cta_link",
+      "label": "Explore CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable entrance animation",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Featured Release"
+    }
+  ]
+}
+{% endschema %}

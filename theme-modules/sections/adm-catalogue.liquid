@@ -1,0 +1,521 @@
+{{ 'adm-catalogue.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-music-resolver.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-catalogue.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign description = section.settings.description
+  assign bg_desktop = section.settings.image_desktop
+  assign bg_mobile = section.settings.image_mobile
+  assign focal = section.settings.image_position | default: 'center center'
+  assign focal_mobile = section.settings.image_position_mobile | default: focal
+  assign overlay = section.settings.overlay_opacity | default: 8
+  assign text_color = section.settings.text_color | default: '#211E1B'
+  assign min_height = section.settings.min_height | default: 720
+  assign pad_y = section.settings.padding_y | default: 56
+  assign pad_x = section.settings.padding_x | default: 48
+  assign cover_size = section.settings.cover_size | default: 280
+  assign spacing = section.settings.album_spacing | default: 48
+  assign perspective = section.settings.perspective_intensity | default: 100
+  assign scroll_anim = section.settings.enable_scroll_animation
+  assign scroll_distance = section.settings.scroll_distance | default: 1400
+  assign show_arrows = section.settings.show_arrows
+  assign show_dots = section.settings.show_pagination
+  assign mobile_anim = section.settings.enable_mobile_animation
+
+  assign album_count = section.blocks.size
+  if album_count > 0
+    assign active_index = album_count | divided_by: 2
+  else
+    assign active_index = 0
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-catalogue-text: {{ text_color }};
+    --adm-catalogue-overlay: {{ overlay }}%;
+    --adm-catalogue-min-height: {{ min_height }}px;
+    --adm-catalogue-pad-y: {{ pad_y }}px;
+    --adm-catalogue-pad-x: {{ pad_x }}px;
+    --adm-catalogue-cover-size: {{ cover_size }}px;
+    --adm-catalogue-spacing: {{ spacing }}px;
+    --adm-catalogue-perspective: {{ perspective | times: 12 }}px;
+    --adm-catalogue-focal: {{ focal }};
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      --adm-catalogue-focal: {{ focal_mobile }};
+    }
+  }
+</style>
+
+<section
+  id="AdmCatalogue-{{ section.id }}"
+  class="adm-catalogue{% if album_count == 0 %} adm-catalogue--empty{% endif %}"
+  data-adm-catalogue
+  data-adm-active="{{ active_index }}"
+  data-adm-scroll-anim="{% if scroll_anim %}true{% else %}false{% endif %}"
+  data-adm-mobile-anim="{% if mobile_anim %}true{% else %}false{% endif %}"
+  data-adm-scroll-distance="{{ scroll_distance }}"
+  data-adm-perspective="{{ perspective | times: 0.01 }}"
+  data-adm-spacing="{{ spacing }}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Music catalogue' | escape }}"
+  tabindex="0"
+>
+  <div class="adm-catalogue__media" aria-hidden="true">
+    {%- if bg_desktop != blank -%}
+      {%- liquid
+        assign desktop_class = 'adm-catalogue__image adm-catalogue__image--desktop'
+        if bg_mobile != blank
+          assign desktop_class = desktop_class | append: ' has-mobile-alt'
+        endif
+      -%}
+      {{
+        bg_desktop
+        | image_url: width: 2400
+        | image_tag:
+          class: desktop_class,
+          widths: '900, 1400, 1800, 2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: ''
+      }}
+    {%- endif -%}
+    {%- if bg_mobile != blank -%}
+      {{
+        bg_mobile
+        | image_url: width: 1200
+        | image_tag:
+          class: 'adm-catalogue__image adm-catalogue__image--mobile',
+          widths: '400, 800, 1200',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: ''
+      }}
+    {%- endif -%}
+  </div>
+  <div class="adm-catalogue__overlay" aria-hidden="true"></div>
+  <div class="adm-catalogue__reflect" aria-hidden="true"></div>
+
+  <div class="adm-catalogue__inner">
+    <header class="adm-catalogue__header">
+      {%- if heading != blank -%}
+        <h2 class="adm-catalogue__heading">
+          <span class="adm-catalogue__heading-rule" aria-hidden="true"></span>
+          <span>{{ heading | escape }}</span>
+          <span class="adm-catalogue__heading-rule" aria-hidden="true"></span>
+        </h2>
+      {%- endif -%}
+      {%- if description != blank -%}
+        <p class="adm-catalogue__description">{{ description | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if album_count == 0 -%}
+      <p class="adm-catalogue__empty">Add album blocks in the theme editor to populate the catalogue.</p>
+    {%- else -%}
+      <div class="adm-catalogue__stage">
+        {%- if show_arrows -%}
+          <div class="adm-catalogue__nav">
+            <button type="button" class="adm-catalogue__nav-btn" data-adm-catalogue-prev aria-label="Previous album">
+              <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-width="1.6" d="M11.5 3.5 6 9l5.5 5.5"></path>
+              </svg>
+            </button>
+            <button type="button" class="adm-catalogue__nav-btn" data-adm-catalogue-next aria-label="Next album">
+              <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-width="1.6" d="M6.5 3.5 12 9l-5.5 5.5"></path>
+              </svg>
+            </button>
+          </div>
+        {%- endif -%}
+
+        <div class="adm-catalogue__track" data-adm-catalogue-track>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign music_release = block.settings.music_release
+              assign source_url = block.settings.source_url | strip
+              assign auto_fetch = block.settings.auto_fetch_artwork
+              assign art = block.settings.artwork
+              assign title = block.settings.title
+              assign artist_name = block.settings.artist_name
+              assign release_type = block.settings.release_type
+              assign detail_url = block.settings.detail_url
+              assign a11y = block.settings.accessible_description
+
+              if music_release != blank
+                if source_url == blank and music_release.source_url.value != blank
+                  assign source_url = music_release.source_url.value
+                endif
+                if title == blank and music_release.title.value != blank
+                  assign title = music_release.title.value
+                endif
+                if artist_name == blank and music_release.artist_name.value != blank
+                  assign artist_name = music_release.artist_name.value
+                endif
+                if release_type == blank and music_release.release_type.value != blank
+                  assign release_type = music_release.release_type.value
+                endif
+                if detail_url == blank and music_release.url_purchase.value != blank
+                  assign detail_url = music_release.url_purchase.value
+                endif
+                if detail_url == blank and music_release.source_url.value != blank
+                  assign detail_url = music_release.source_url.value
+                endif
+              endif
+
+              if detail_url == blank and source_url != blank
+                assign detail_url = source_url
+              endif
+              if detail_url == blank
+                assign detail_url = '#'
+              endif
+              if a11y == blank
+                assign a11y = title | default: 'Album cover'
+              endif
+
+              assign title_is_manual = false
+              if block.settings.title != blank
+                assign title_is_manual = true
+              endif
+              assign type_is_manual = false
+              if block.settings.release_type != blank
+                assign type_is_manual = true
+              endif
+            -%}
+            <article
+              class="adm-catalogue__album"
+              data-adm-catalogue-album
+              data-adm-music-unit
+              data-source-url="{{ source_url | escape }}"
+              data-auto-fetch="{% if auto_fetch %}true{% else %}false{% endif %}"
+              data-manual-title="{% if title_is_manual %}{{ title | escape }}{% endif %}"
+              data-manual-artist="{{ artist_name | escape }}"
+              data-index="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >
+              <a class="adm-catalogue__album-link" href="{{ detail_url }}" aria-label="{{ a11y | escape }}">
+                <div class="adm-catalogue__cover">
+                  {% render 'adm-music-cover',
+                    release: music_release,
+                    manual_image: art,
+                    source_url: source_url,
+                    auto_fetch: auto_fetch,
+                    manual_title: title,
+                    manual_artist: artist_name,
+                    alt: a11y,
+                    class: 'adm-catalogue__cover-img',
+                    sizes: '(min-width: 990px) 280px, 210px',
+                    loading: 'lazy',
+                    placeholder_label: 'Album',
+                    placeholder_class: 'adm-catalogue__cover-placeholder',
+                    title_selector_value: title
+                  %}
+                </div>
+                <div class="adm-catalogue__album-meta">
+                  <p
+                    class="adm-catalogue__album-title"
+                    data-adm-music-title
+                    {% if title == blank %}hidden{% endif %}
+                  >{{ title | escape }}</p>
+                  <p
+                    class="adm-catalogue__album-type"
+                    data-adm-music-type
+                    {% if type_is_manual %}data-manual-type="true"{% endif %}
+                    {% if release_type == blank %}hidden{% endif %}
+                  >{{ release_type | escape }}</p>
+                </div>
+              </a>
+            </article>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- if show_dots -%}
+        <div class="adm-catalogue__dots" role="tablist" aria-label="Catalogue pagination">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="adm-catalogue__dot{% if forloop.index0 == active_index %} is-active{% endif %}"
+              data-adm-catalogue-dot
+              aria-label="Show album {{ forloop.index }}"
+              aria-current="{% if forloop.index0 == active_index %}true{% else %}false{% endif %}"
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Catalogue",
+  "tag": "section",
+  "class": "section-adm-catalogue",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Cinematic scroll-unfolding music catalogue. Visual design follows the approved ADM mockup. Motion is an independent recreation inspired by GATEFOLD/Soundcheck fan discography behavior — not a copy of proprietary theme code. GSAP 3.12.5 + ScrollTrigger are vendored in theme assets."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Catalogue"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "A growing collection of music releases from Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Music catalogue"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Desktop background image",
+      "info": "Wide sunset / mountain landscape. Do not upload the full homepage mockup."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile background image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "image_position_mobile",
+      "label": "Mobile background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Soft cream overlay",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#211E1B"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 560,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "label": "Section min height",
+      "default": 720
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "min": 32,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "cover_size",
+      "min": 200,
+      "max": 340,
+      "step": 10,
+      "unit": "px",
+      "label": "Album cover size",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "album_spacing",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Album spacing",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "perspective_intensity",
+      "min": 40,
+      "max": 140,
+      "step": 5,
+      "unit": "%",
+      "label": "Perspective intensity",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_scroll_animation",
+      "label": "Enable scroll unfold animation",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "scroll_distance",
+      "min": 800,
+      "max": 2200,
+      "step": 100,
+      "unit": "px",
+      "label": "Animation scroll distance",
+      "default": 1400
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mobile_animation",
+      "label": "Enable mobile scroll animation",
+      "default": false,
+      "info": "Off by default for lighter mobile scrolling. Carousel still works."
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show pagination",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "album",
+      "name": "Album",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "music_release",
+          "label": "Music release (library)",
+          "metaobject_type": "adm_music_release",
+          "info": "Optional reusable library entry."
+        },
+        {
+          "type": "text",
+          "id": "source_url",
+          "label": "Music source URL",
+          "info": "Spotify, Apple Music, YouTube, or YouTube Music. Artwork fetches in-browser."
+        },
+        {
+          "type": "checkbox",
+          "id": "auto_fetch_artwork",
+          "label": "Automatically fetch artwork",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "artwork",
+          "label": "Manual album artwork",
+          "info": "Upload or replace cover art in the Theme Editor. Always overrides auto-fetched artwork. Keep Album detail URL for the destination link — it stays active regardless of artwork source."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Album title",
+          "info": "Optional. Leave blank to use auto-fetched title."
+        },
+        {
+          "type": "text",
+          "id": "artist_name",
+          "label": "Artist name"
+        },
+        {
+          "type": "text",
+          "id": "release_type",
+          "label": "Release type",
+          "default": "Album"
+        },
+        {
+          "type": "url",
+          "id": "detail_url",
+          "label": "Album detail / purchase URL",
+          "info": "Destination link for this album. Works with manual or auto-fetched artwork. Falls back to the music source URL when blank."
+        },
+        {
+          "type": "text",
+          "id": "accessible_description",
+          "label": "Accessible description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Catalogue",
+      "blocks": [
+        { "type": "album", "settings": { "title": "Release One", "release_type": "Album" } },
+        { "type": "album", "settings": { "title": "Release Two", "release_type": "EP" } },
+        { "type": "album", "settings": { "title": "In His Presence", "release_type": "Album" } },
+        { "type": "album", "settings": { "title": "Wild & Free", "release_type": "Single" } },
+        { "type": "album", "settings": { "title": "Release Five", "release_type": "Album" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

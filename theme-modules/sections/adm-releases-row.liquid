@@ -1,0 +1,206 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign description = section.settings.description
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign visible_count = 0
+-%}
+
+{%- for block in section.blocks -%}
+  {%- if block.settings.title != blank or block.settings.artwork != blank -%}
+    {%- assign visible_count = visible_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if visible_count > 0 or request.design_mode -%}
+<style>
+  #shopify-section-{{ section.id }} .adm-releases-row {
+    --adm-releases-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-releases-row"
+  data-adm-releases-row
+  aria-label="{{ section.settings.accessibility_label | default: heading | escape }}"
+>
+  <div class="adm-releases-row__inner">
+    <div class="adm-releases-row__header adm-reveal">
+      {%- if heading != blank -%}
+        <h2 class="adm-releases-row__title">{{ heading | escape }}</h2>
+      {%- endif -%}
+      {%- if description != blank -%}
+        <p class="adm-releases-row__desc">{{ description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ul class="adm-releases-row__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign title = block.settings.title
+          assign meta = block.settings.meta
+          assign artwork = block.settings.artwork
+          assign listen_url = block.settings.listen_url
+          assign purchase_url = block.settings.purchase_url
+          assign detail_url = block.settings.detail_url
+        -%}
+        {%- if title == blank and artwork == blank -%}
+          {%- unless request.design_mode -%}
+            {%- continue -%}
+          {%- endunless -%}
+        {%- endif -%}
+        <li class="adm-releases-row__card adm-reveal" {{ block.shopify_attributes }}>
+          <div class="adm-releases-row__art">
+            {%- if artwork != blank -%}
+              {{
+                artwork
+                | image_url: width: 800
+                | image_tag:
+                  widths: '200,320,480,640,800',
+                  sizes: '(max-width: 749px) 112px, 140px',
+                  loading: 'lazy',
+                  alt: artwork.alt | default: title
+              }}
+            {%- endif -%}
+          </div>
+          <div>
+            {%- if title != blank -%}
+              <h3 class="adm-releases-row__name">{{ title | escape }}</h3>
+            {%- endif -%}
+            {%- if meta != blank -%}
+              <p class="adm-releases-row__meta adm-meta">{{ meta | escape }}</p>
+            {%- endif -%}
+            <div class="adm-releases-row__actions">
+              {%- if listen_url != blank -%}
+                <a class="adm-btn" href="{{ listen_url }}" {% if section.settings.open_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                  <span>{{ section.settings.listen_label | default: 'Listen' | escape }}</span>
+                  <span class="adm-btn__icon" aria-hidden="true">↗</span>
+                </a>
+              {%- endif -%}
+              {%- if purchase_url != blank -%}
+                <a class="adm-btn adm-btn--secondary" href="{{ purchase_url }}" {% if section.settings.open_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                  <span>{{ section.settings.purchase_label | default: 'Purchase' | escape }}</span>
+                  <span class="adm-btn__icon" aria-hidden="true">↗</span>
+                </a>
+              {%- endif -%}
+              {%- if detail_url != blank -%}
+                <a class="adm-btn adm-btn--secondary" href="{{ detail_url }}">
+                  <span>{{ section.settings.detail_label | default: 'Details' | escape }}</span>
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "ADM Releases Row",
+  "tag": "section",
+  "class": "section-adm-releases-row",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured releases"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Explore verified releases from Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Featured releases"
+    },
+    {
+      "type": "text",
+      "id": "listen_label",
+      "label": "Listen button label",
+      "default": "Listen"
+    },
+    {
+      "type": "text",
+      "id": "purchase_label",
+      "label": "Purchase button label",
+      "default": "Purchase"
+    },
+    {
+      "type": "text",
+      "id": "detail_label",
+      "label": "Details button label",
+      "default": "Details"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_external",
+      "label": "Open listen/purchase links in new tab",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "release",
+      "name": "Release",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "artwork",
+          "label": "Artwork"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "In His Presence"
+        },
+        {
+          "type": "text",
+          "id": "meta",
+          "label": "Meta",
+          "default": "Album · Angela Dellutri"
+        },
+        {
+          "type": "url",
+          "id": "listen_url",
+          "label": "Listen URL"
+        },
+        {
+          "type": "url",
+          "id": "purchase_url",
+          "label": "Purchase URL"
+        },
+        {
+          "type": "url",
+          "id": "detail_url",
+          "label": "Details URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Releases Row",
+      "blocks": [
+        { "type": "release" },
+        { "type": "release" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,233 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign visible_count = 0
+  assign featured = nil
+-%}
+
+{%- for block in section.blocks -%}
+  {%- if block.settings.title != blank or block.settings.artwork != blank or block.settings.listen_url != blank or block.settings.embed_url != blank -%}
+    {%- assign visible_count = visible_count | plus: 1 -%}
+    {%- if featured == nil and block.settings.featured -%}
+      {%- assign featured = block -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if visible_count > 0 or request.design_mode -%}
+<style>
+  #shopify-section-{{ section.id }} .adm-playlists {
+    --adm-playlists-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-playlists"
+  data-adm-playlists
+  aria-label="{{ section.settings.accessibility_label | default: 'Playlists' | escape }}"
+>
+  <div class="adm-playlists__inner">
+    {%- if featured != blank -%}
+      <div class="adm-playlists__featured adm-reveal" {{ featured.shopify_attributes }}>
+        <div class="adm-playlists__art">
+          {%- if featured.settings.artwork != blank -%}
+            {{
+              featured.settings.artwork
+              | image_url: width: 1200
+              | image_tag:
+                widths: '320,480,720,960,1200',
+                sizes: '(max-width: 989px) 90vw, 40vw',
+                loading: 'lazy',
+                alt: featured.settings.artwork.alt | default: featured.settings.title
+            }}
+          {%- endif -%}
+        </div>
+        <div>
+          {%- if featured.settings.platform_label != blank -%}
+            <p class="adm-playlists__platform adm-label">{{ featured.settings.platform_label | escape }}</p>
+          {%- endif -%}
+          {%- if featured.settings.title != blank -%}
+            <h2 class="adm-playlists__title">{{ featured.settings.title | escape }}</h2>
+          {%- endif -%}
+          {%- if featured.settings.description != blank -%}
+            <p class="adm-playlists__desc">{{ featured.settings.description | escape }}</p>
+          {%- endif -%}
+          {%- if featured.settings.listen_url != blank -%}
+            <a
+              class="adm-btn"
+              href="{{ featured.settings.listen_url }}"
+              {% if section.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            >
+              <span>{{ section.settings.listen_label | default: 'Listen to Playlist' | escape }}</span>
+              <span class="adm-btn__icon" aria-hidden="true">↗</span>
+            </a>
+          {%- endif -%}
+          {%- if featured.settings.embed_url != blank -%}
+            <iframe
+              class="adm-playlists__embed"
+              src="{{ featured.settings.embed_url | escape }}"
+              title="{{ featured.settings.title | default: 'Playlist embed' | escape }}"
+              loading="lazy"
+              allow="encrypted-media; autoplay; clipboard-write"
+              allowfullscreen
+            ></iframe>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <ul class="adm-playlists__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- if featured != blank and block.id == featured.id -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- if block.settings.title == blank and block.settings.artwork == blank and block.settings.listen_url == blank and block.settings.embed_url == blank -%}
+          {%- unless request.design_mode -%}
+            {%- continue -%}
+          {%- endunless -%}
+        {%- endif -%}
+        <li class="adm-playlists__card adm-reveal" {{ block.shopify_attributes }}>
+          <div class="adm-playlists__art">
+            {%- if block.settings.artwork != blank -%}
+              {{
+                block.settings.artwork
+                | image_url: width: 900
+                | image_tag:
+                  widths: '240,360,480,720,900',
+                  sizes: '(max-width: 749px) 90vw, 30vw',
+                  loading: 'lazy',
+                  alt: block.settings.artwork.alt | default: block.settings.title
+              }}
+            {%- endif -%}
+          </div>
+          <div>
+            {%- if block.settings.platform_label != blank -%}
+              <p class="adm-playlists__platform adm-label">{{ block.settings.platform_label | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.title != blank -%}
+              <h3 class="adm-playlists__title">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.description != blank -%}
+              <p class="adm-playlists__desc">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.listen_url != blank -%}
+              <a
+                class="adm-btn adm-btn--secondary"
+                href="{{ block.settings.listen_url }}"
+                {% if section.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              >
+                <span>{{ section.settings.listen_label | default: 'Listen to Playlist' | escape }}</span>
+                <span class="adm-btn__icon" aria-hidden="true">↗</span>
+              </a>
+            {%- endif -%}
+            {%- if block.settings.embed_url != blank -%}
+              <iframe
+                class="adm-playlists__embed"
+                src="{{ block.settings.embed_url | escape }}"
+                title="{{ block.settings.title | default: 'Playlist embed' | escape }}"
+                loading="lazy"
+                allow="encrypted-media; autoplay; clipboard-write"
+                allowfullscreen
+              ></iframe>
+            {%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if visible_count == 0 and request.design_mode -%}
+      <p class="adm-text adm-text--muted">Add playlist blocks in the Theme Editor. Empty playlists stay hidden on the live storefront.</p>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "ADM Playlists",
+  "tag": "section",
+  "class": "section-adm-playlists",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Playlists without content stay hidden on the storefront. Configure titles, artwork, and listen URLs when ready."
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Playlists"
+    },
+    {
+      "type": "text",
+      "id": "listen_label",
+      "label": "Listen button label",
+      "default": "Listen to Playlist"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_new_tab",
+      "label": "Open listen links in new tab",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "playlist",
+      "name": "Playlist",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "featured",
+          "label": "Featured playlist",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "artwork",
+          "label": "Artwork"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "platform_label",
+          "label": "Platform name",
+          "default": "Spotify"
+        },
+        {
+          "type": "url",
+          "id": "listen_url",
+          "label": "Listen URL"
+        },
+        {
+          "type": "text",
+          "id": "embed_url",
+          "label": "Embed URL",
+          "info": "Optional Spotify/Apple Music embed URL. Leave blank if unused."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Playlists"
+    }
+  ]
+}
+{% endschema %}

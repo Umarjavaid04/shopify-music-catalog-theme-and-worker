@@ -1,0 +1,164 @@
+{{ 'adm-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} .adm-artist-feature {
+    --adm-artist-feature-bg: {{ bg }};
+  }
+</style>
+
+<section
+  class="adm-artist-feature"
+  data-adm-artist-feature
+  aria-label="{{ section.settings.accessibility_label | default: 'Artists' | escape }}"
+>
+  <ul class="adm-artist-feature__list" role="list">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign name = block.settings.name
+        assign excerpt = block.settings.excerpt
+        assign cta_label = block.settings.cta_label | default: 'View Artist'
+        assign cta_link = block.settings.cta_link
+        assign image = block.settings.portrait
+        assign initials = block.settings.initials | default: 'ADM'
+        assign flip = false
+        if block.settings.layout == 'image_right'
+          assign flip = true
+        endif
+      -%}
+      {%- if name == blank and excerpt == blank and image == blank -%}
+        {%- continue -%}
+      {%- endif -%}
+      <li
+        class="adm-artist-feature__item{% if flip %} adm-artist-feature__item--flip{% endif %} adm-reveal"
+        {{ block.shopify_attributes }}
+      >
+        <div class="adm-artist-feature__media">
+          {%- if image != blank -%}
+            {{
+              image
+              | image_url: width: 1400
+              | image_tag:
+                class: 'adm-artist-feature__img',
+                widths: '480,720,980,1200,1400',
+                sizes: '(max-width: 989px) 90vw, 42vw',
+                loading: 'lazy',
+                alt: image.alt | default: name
+            }}
+          {%- else -%}
+            <div class="adm-artist-feature__placeholder" aria-hidden="true">{{ initials | escape }}</div>
+          {%- endif -%}
+        </div>
+        <div class="adm-artist-feature__copy">
+          {%- if block.settings.kicker != blank -%}
+            <p class="adm-artist-feature__kicker adm-label">{{ block.settings.kicker | escape }}</p>
+          {%- endif -%}
+          {%- if name != blank -%}
+            <h2 class="adm-artist-feature__name">{{ name | escape }}</h2>
+          {%- endif -%}
+          {%- if excerpt != blank -%}
+            <p class="adm-artist-feature__excerpt">{{ excerpt | escape }}</p>
+          {%- endif -%}
+          {%- if cta_link != blank and cta_label != blank -%}
+            <a class="adm-btn" href="{{ cta_link }}">
+              <span>{{ cta_label | escape }}</span>
+              <span class="adm-btn__icon" aria-hidden="true">↗</span>
+            </a>
+          {%- endif -%}
+        </div>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Artist Feature",
+  "tag": "section",
+  "class": "section-adm-artist-feature",
+  "settings": [
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Featured artists"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "artist",
+      "name": "Artist",
+      "settings": [
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker",
+          "default": "Artist"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Artist name",
+          "default": "Angela Dellutri"
+        },
+        {
+          "type": "textarea",
+          "id": "excerpt",
+          "label": "Biography excerpt"
+        },
+        {
+          "type": "image_picker",
+          "id": "portrait",
+          "label": "Portrait",
+          "info": "Upload an authentic artist portrait. Initials placeholder shows until set."
+        },
+        {
+          "type": "text",
+          "id": "initials",
+          "label": "Placeholder initials",
+          "default": "AD"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Button label",
+          "default": "View Artist"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Layout",
+          "options": [
+            { "value": "image_left", "label": "Image left" },
+            { "value": "image_right", "label": "Image right" }
+          ],
+          "default": "image_left"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Artist Feature",
+      "blocks": [
+        { "type": "artist" },
+        { "type": "artist" }
+      ]
+    }
+  ]
+}
+{% endschema %}

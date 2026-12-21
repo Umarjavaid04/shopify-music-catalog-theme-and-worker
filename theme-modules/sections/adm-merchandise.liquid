@@ -1,0 +1,477 @@
+{{ 'adm-merchandise.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'adm-merchandise.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading = section.settings.heading
+  assign eyebrow = section.settings.eyebrow
+  assign description = section.settings.description
+  assign bg = section.settings.background_color | default: '#F7EEE5'
+  assign text_color = section.settings.text_color | default: '#211E1B'
+  assign band_height = section.settings.band_height | default: 400
+  assign gap = section.settings.product_gap | default: 18
+  assign cta_label = section.settings.cta_label
+  assign cta_url = section.settings.cta_url
+  assign faq_label = section.settings.faq_label
+  assign faq_url = section.settings.faq_url
+  assign enable_animation = section.settings.enable_animation
+  assign products_to_show = section.settings.products_to_show | default: 3
+  assign image_ratio = section.settings.image_ratio | default: 'portrait'
+  assign show_secondary = section.settings.show_secondary_image
+  assign collection = section.settings.collection
+  assign lifestyle = section.settings.lifestyle_image
+  assign lifestyle_mobile = section.settings.lifestyle_image_mobile
+  assign focal = section.settings.image_focal_point | default: 'center center'
+
+  if cta_url == blank and collection != blank
+    assign cta_url = collection.url
+  endif
+  if cta_url == blank
+    assign cta_url = routes.all_products_collection_url
+  endif
+
+  case image_ratio
+    when 'square'
+      assign ratio_value = '1 / 1'
+    when 'landscape'
+      assign ratio_value = '4 / 3'
+    else
+      assign ratio_value = '4 / 5'
+  endcase
+
+  assign merch_products = section.settings.product_list
+  assign product_count = 0
+  if merch_products != blank
+    assign product_count = merch_products.size
+  endif
+
+  if product_count == 0 and collection != blank
+    assign merch_products = collection.products
+    assign product_count = collection.products.size
+  endif
+
+  if product_count > products_to_show
+    assign product_count = products_to_show
+  endif
+
+  assign has_mobile_lifestyle = false
+  if lifestyle_mobile != blank
+    assign has_mobile_lifestyle = true
+  endif
+
+  assign lifestyle_alt = heading | default: 'Merchandise lifestyle'
+  if lifestyle != blank and lifestyle.alt != blank
+    assign lifestyle_alt = lifestyle.alt
+  endif
+  assign lifestyle_mobile_alt = lifestyle_alt
+  if lifestyle_mobile != blank and lifestyle_mobile.alt != blank
+    assign lifestyle_mobile_alt = lifestyle_mobile.alt
+  endif
+
+  assign placeholder_slots = products_to_show
+  if placeholder_slots < 1
+    assign placeholder_slots = 3
+  endif
+  if placeholder_slots > 3
+    assign placeholder_slots = 3
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --adm-merchandise-bg: {{ bg }};
+    --adm-merchandise-text: {{ text_color }};
+    --adm-merchandise-height: {{ band_height }}px;
+    --adm-merchandise-gap: {{ gap }}px;
+    --adm-merch-ratio: {{ ratio_value }};
+    --adm-merch-focal: {{ focal }};
+  }
+</style>
+
+<section
+  id="AdmMerchandise-{{ section.id }}"
+  class="adm-merchandise{% if has_mobile_lifestyle %} adm-merchandise__has-mobile{% endif %}"
+  data-adm-merchandise
+  data-adm-animate="{% if enable_animation %}true{% else %}false{% endif %}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Official merchandise' | escape }}"
+>
+  <div class="adm-merchandise__band">
+    <div class="adm-merchandise__media" data-adm-merch-media>
+      <div class="adm-merchandise__media-clip" data-adm-merch-clip>
+        {%- if lifestyle != blank -%}
+          {{
+            lifestyle
+            | image_url: width: 1600
+            | image_tag:
+              class: 'adm-merchandise__lifestyle adm-merchandise__lifestyle--desktop',
+              widths: '480, 720, 960, 1200, 1600',
+              sizes: '(min-width: 990px) 32vw, 100vw',
+              loading: 'lazy',
+              alt: lifestyle_alt
+          }}
+          {%- if has_mobile_lifestyle -%}
+            {{
+              lifestyle_mobile
+              | image_url: width: 1200
+              | image_tag:
+                class: 'adm-merchandise__lifestyle-mobile',
+                widths: '400, 700, 1000, 1200',
+                sizes: '100vw',
+                loading: 'lazy',
+                alt: lifestyle_mobile_alt
+            }}
+          {%- endif -%}
+        {%- else -%}
+          <div class="adm-merchandise__media-placeholder" aria-hidden="true">
+            Lifestyle
+            {%- if request.design_mode -%}
+              <span>Upload a close-up apparel lifestyle image in the theme editor.</span>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="adm-merchandise__copy" data-adm-merch-copy>
+      {%- if eyebrow != blank -%}
+        <p class="adm-merchandise__eyebrow">
+          <span class="adm-merchandise__eyebrow-rule" aria-hidden="true"></span>
+          <span>{{ eyebrow | escape }}</span>
+        </p>
+      {%- endif -%}
+      {%- if heading != blank -%}
+        <h2 class="adm-merchandise__heading">{{ heading | escape }}</h2>
+      {%- endif -%}
+      {%- if description != blank -%}
+        <p class="adm-merchandise__description">{{ description | escape }}</p>
+      {%- endif -%}
+      {%- if cta_label != blank -%}
+        <a class="adm-btn adm-merchandise__cta" href="{{ cta_url }}" data-adm-merch-cta>
+          <span>{{ cta_label | escape }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="adm-merchandise__products-wrap">
+      {%- if product_count == 0 -%}
+        <ul
+          class="adm-merchandise__products"
+          data-adm-merch-products
+          data-count="{{ placeholder_slots }}"
+        >
+          {%- for i in (1..placeholder_slots) -%}
+            <li class="adm-merchandise__product" data-adm-merch-product>
+              <div class="adm-merchandise__product-media">
+                <div class="adm-merchandise__product-placeholder">Merch</div>
+              </div>
+              <div class="adm-merchandise__product-body">
+                <h3 class="adm-merchandise__product-title">Merchandise</h3>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if request.design_mode -%}
+          <p class="adm-merchandise__editor-note">
+            Select a collection or products in the theme editor. Placeholder tiles are design-mode only.
+          </p>
+        {%- endif -%}
+      {%- else -%}
+        <ul
+          class="adm-merchandise__products"
+          data-adm-merch-products
+          data-count="{{ product_count }}"
+        >
+          {%- for product in merch_products limit: products_to_show -%}
+            {%- liquid
+              assign featured = product.featured_media
+              assign secondary = blank
+              assign product_image_alt = product.title
+              if show_secondary and product.media.size > 1
+                for media in product.media
+                  if featured == blank or media.id != featured.id
+                    if media.media_type == 'image'
+                      assign secondary = media
+                      break
+                    endif
+                  endif
+                endfor
+              endif
+              if featured != blank and featured.alt != blank
+                assign product_image_alt = featured.alt
+              endif
+              assign secondary_alt = product.title
+              if secondary != blank and secondary.alt != blank
+                assign secondary_alt = secondary.alt
+              endif
+              assign available = product.available
+            -%}
+            <li
+              class="adm-merchandise__product{% if secondary != blank %} adm-merchandise__product--has-secondary{% endif %}"
+              data-adm-merch-product
+            >
+              <a
+                class="adm-merchandise__product-link"
+                href="{{ product.url }}"
+                aria-label="{{ product.title | escape }}"
+              >
+                <div class="adm-merchandise__product-media">
+                  {%- if featured != blank -%}
+                    {{
+                      featured
+                      | image_url: width: 720
+                      | image_tag:
+                        class: 'adm-merchandise__product-img adm-merchandise__product-img--primary',
+                        widths: '200, 320, 480, 720',
+                        sizes: '(min-width: 990px) 14vw, 42vw',
+                        loading: 'lazy',
+                        alt: product_image_alt
+                    }}
+                    {%- if secondary != blank -%}
+                      {{
+                        secondary
+                        | image_url: width: 720
+                        | image_tag:
+                          class: 'adm-merchandise__product-img adm-merchandise__product-img--secondary',
+                          widths: '200, 320, 480, 720',
+                          sizes: '(min-width: 990px) 14vw, 42vw',
+                          loading: 'lazy',
+                          alt: secondary_alt
+                      }}
+                    {%- endif -%}
+                  {%- else -%}
+                    <div class="adm-merchandise__product-placeholder">Merch</div>
+                  {%- endif -%}
+                </div>
+              </a>
+              <div class="adm-merchandise__product-body">
+                <h3 class="adm-merchandise__product-title">
+                  <a class="adm-merchandise__product-title-link" href="{{ product.url }}">
+                    {{ product.title | escape }}
+                  </a>
+                </h3>
+                <div class="adm-merchandise__product-meta">
+                  <p class="adm-merchandise__price">
+                    {%- if product.compare_at_price > product.price -%}
+                      <s>{{ product.compare_at_price | money }}</s>
+                    {%- endif -%}
+                    {{ product.price | money }}
+                  </p>
+                  {%- unless available -%}
+                    <p class="adm-merchandise__sold-out">Sold out</p>
+                  {%- endunless -%}
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- if faq_label != blank -%}
+      <div class="adm-merchandise__faq" data-adm-merch-faq>
+        <a
+          class="adm-merchandise__faq-link"
+          href="{% if faq_url != blank %}{{ faq_url }}{% else %}#{% endif %}"
+          {% if faq_url == blank %}aria-disabled="true"{% endif %}
+        >
+          <span class="adm-merchandise__faq-icon" aria-hidden="true">?</span>
+          <span>{{ faq_label | escape }}</span>
+          <span class="adm-merchandise__faq-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ADM Official Merchandise",
+  "tag": "section",
+  "class": "section-adm-merchandise",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Compact three-zone merchandise band: lifestyle | editorial | products. Match the approved homepage mockup."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Official Merch"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "THE\nLABEL\nCOLLECTION.",
+      "info": "Use line breaks for stacked lines."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Premium apparel and essentials from Angela Dellutri Music."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Shop Collection ↗"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "CTA URL",
+      "info": "Defaults to the selected collection, then all products."
+    },
+    {
+      "type": "text",
+      "id": "faq_label",
+      "label": "FAQ label",
+      "default": "FAQ — Apparel, Sizing, Shipping & More"
+    },
+    {
+      "type": "url",
+      "id": "faq_url",
+      "label": "FAQ URL"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Official merchandise"
+    },
+    {
+      "type": "header",
+      "content": "Lifestyle imagery"
+    },
+    {
+      "type": "image_picker",
+      "id": "lifestyle_image",
+      "label": "Desktop lifestyle image"
+    },
+    {
+      "type": "image_picker",
+      "id": "lifestyle_image_mobile",
+      "label": "Mobile lifestyle image",
+      "info": "Optional. Falls back to the desktop image."
+    },
+    {
+      "type": "select",
+      "id": "image_focal_point",
+      "label": "Image focal point",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left top", "label": "Top left" },
+        { "value": "right top", "label": "Top right" },
+        { "value": "left bottom", "label": "Bottom left" },
+        { "value": "right bottom", "label": "Bottom right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Featured products",
+      "limit": 4,
+      "info": "Optional. Overrides the collection when products are selected."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Product image ratio",
+      "options": [
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" },
+        { "value": "landscape", "label": "Landscape" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Show secondary image on hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "product_gap",
+      "label": "Product spacing",
+      "min": 12,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7EEE5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#211E1B"
+    },
+    {
+      "type": "range",
+      "id": "band_height",
+      "label": "Desktop band height",
+      "min": 360,
+      "max": 460,
+      "step": 4,
+      "unit": "px",
+      "default": 400,
+      "info": "Target ~380–420px at 1440px desktop."
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable scroll reveal animation",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "ADM Official Merchandise"
+    }
+  ]
+}
+{% endschema %}

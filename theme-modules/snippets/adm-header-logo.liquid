@@ -1,0 +1,93 @@
+{% doc %}
+  Renders the ADM header brand lockup.
+
+  Preferred mockup composition: monogram image + divider + horizontal wordmark.
+  Falls back to text monogram when no logo is selected. Theme Editor logo pickers remain authoritative.
+
+  @param {object} section - Header section object
+{% enddoc %}
+
+{%- liquid
+  assign logo = section.settings.logo
+  assign logo_transparent = section.settings.logo_transparent
+  assign logo_width = section.settings.logo_width_desktop | default: 48
+  assign logo_width_mobile = section.settings.logo_width_mobile | default: 40
+  assign show_wordmark = section.settings.show_wordmark
+  if show_wordmark == nil
+    assign show_wordmark = true
+  endif
+  assign wordmark = section.settings.wordmark_text | default: 'Angela Dellutri Music'
+  assign shop_name = shop.name | default: 'Angela Dellutri Music'
+  assign primary_class = 'adm-header__logo adm-header__logo--primary'
+  if logo_transparent != blank
+    assign primary_class = primary_class | append: ' has-alt'
+  endif
+-%}
+
+<a
+  href="{{ routes.root_url }}"
+  class="adm-header__brand{% if logo != blank and show_wordmark %} adm-header__brand--lockup{% endif %}"
+  aria-label="{{ shop_name | escape }}"
+>
+  {%- if logo != blank -%}
+    {%- liquid
+      assign logo_height = logo_width | divided_by: logo.aspect_ratio | round
+      if logo_height == 0
+        assign logo_height = logo_width
+      endif
+    -%}
+    {% capture logo_sizes %}(max-width: 749px) {{ logo_width_mobile }}px, {{ logo_width }}px{% endcapture %}
+    {% capture logo_widths %}{{ logo_width_mobile }}, {{ logo_width }}, {{ logo_width | times: 2 }}{% endcapture %}
+
+    {{
+      logo
+      | image_url: width: 600
+      | image_tag:
+        class: primary_class,
+        widths: logo_widths,
+        height: logo_height,
+        width: logo_width,
+        alt: logo.alt | default: shop_name,
+        sizes: logo_sizes,
+        preload: true
+    }}
+
+    {%- if logo_transparent != blank -%}
+      {%- assign alt_height = logo_width | divided_by: logo_transparent.aspect_ratio | round -%}
+      {{
+        logo_transparent
+        | image_url: width: 600
+        | image_tag:
+          class: 'adm-header__logo adm-header__logo--alt',
+          widths: logo_widths,
+          height: alt_height,
+          width: logo_width,
+          alt: logo_transparent.alt | default: shop_name,
+          sizes: logo_sizes
+      }}
+    {%- endif -%}
+
+    {%- if show_wordmark -%}
+      <span class="adm-header__divider" aria-hidden="true"></span>
+      <span class="adm-header__wordmark">{{ wordmark | escape }}</span>
+    {%- endif -%}
+
+    <style>
+      #shopify-section-{{ section.id }} .adm-header__logo {
+        width: {{ logo_width_mobile }}px;
+        height: auto;
+        max-height: calc(var(--adm-header-height, 88px) - 28px);
+        object-fit: contain;
+      }
+      @media screen and (min-width: 750px) {
+        #shopify-section-{{ section.id }} .adm-header__logo {
+          width: {{ logo_width }}px;
+        }
+      }
+    </style>
+  {%- else -%}
+    <span class="adm-header__monogram" aria-hidden="true">ADM</span>
+    <span class="adm-header__divider" aria-hidden="true"></span>
+    <span class="adm-header__wordmark">{{ wordmark | escape }}</span>
+  {%- endif -%}
+</a>

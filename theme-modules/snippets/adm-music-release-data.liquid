@@ -1,0 +1,38 @@
+{% doc %}
+  Resolves a music release for ADM sections from an optional metaobject
+  plus manual Theme Editor overrides.
+
+  @param {object} [release] - `adm_music_release` metaobject
+  @param {object} [manual_image] - image_picker override (highest priority after metaobject manual file)
+  @param {string} [manual_title] - section/block title override
+  @param {string} [manual_artist] - optional
+  @param {string} [manual_type] - release type override
+  @param {string} [manual_description]
+  @param {string} [manual_audio_url]
+  @param {string} [manual_detail_url]
+  @param {string} [manual_spotify_url]
+  @param {string} [manual_apple_url]
+  @param {string} [manual_amazon_url]
+  @param {string} [manual_youtube_url]
+  @param {string} [manual_alt]
+
+  Assigns to the parent scope via capture pattern — callers should use
+  `{% render 'adm-music-release-data', ... %}` carefully: Liquid render
+  does not leak assigns. Prefer `{% render %}` with the companion cover
+  snippet, or duplicate the liquid assign block inline.
+
+  For Theme sections, use the shared assign pattern in
+  `adm-music-release-assign.liquid` via `{% render %}` is insufficient
+  for outputting assigns. Sections should `{% render 'adm-music-cover' %}`
+  for artwork and read fields via `adm-music-release-fields` pattern below.
+
+  Practical approach used by ADM sections:
+  1. Optional metaobject setting `music_release`
+  2. Call `{% render 'adm-music-cover', release: ..., manual_image: ..., ... %}`
+  3. Titles/links merge in section liquid (see featured-release / catalogue)
+{% enddoc %}
+
+{%- comment -%}
+  This file documents the contract. Field access helpers live in
+  adm-music-cover.liquid and section liquid for assign visibility.
+{%- endcomment -%}
